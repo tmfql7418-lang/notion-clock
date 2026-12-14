@@ -1,0 +1,1873 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>노래 등록</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<style>
+* { box-sizing: border-box;}
+html, body { height: 100%;}
+body {
+margin: 0;
+background: #fff;
+color: #2b2b2b;
+font-family: "Pretendard Variable", Pretendard, -apple-system, "Segoe UI", sans-serif;
+font-size: 12.5px;
+padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+}
+[hidden] { display: none!important;}
+.wrap {
+max-width: 380px;
+min-height: 100%;
+margin: 0 auto;
+padding: 14px 14px 18px;
+display: flex;
+flex-direction: column;
+gap: 10px;
+}
+
+/* 긴 네모 한 줄: [체크] [링크] [등록] */
+.bar {
+display: flex;
+align-items: center;
+gap: 2px;
+height: 44px;
+padding: 3px 3px 3px 6px;
+background: #fff;
+border: 1px solid #e2e0da;
+border-radius: 6px;
+transition: border-color .15s ease;
+}
+.bar:focus-within { border-color: #c9c4b8;}
+.bar.error { border-color: #d8a7a0;}
+
+.cover {
+position: relative;
+flex: 0 0 auto;
+width: 34px;
+height: 36px;
+display: grid;
+place-items: center;
+cursor: pointer;
+}
+.cover input {
+appearance: none;
+-webkit-appearance: none;
+width: 15px;
+height: 15px;
+margin: 0;
+background: #fff;
+border: 1px solid #cfccc4;
+border-radius: 3px;
+cursor: pointer;
+display: grid;
+place-items: center;
+transition: background .12s ease, border-color .12s ease;
+}
+.cover input:checked { background: #b9b2a4; border-color: #b9b2a4;}
+.cover input:checked::after {
+content: "";
+width: 8px;
+height: 5px;
+border-left: 1.6px solid #fff;
+border-bottom: 1.6px solid #fff;
+transform: rotate(-45deg) translate(0.5px, -1px);
+}
+.cover input:focus-visible { outline: 1px solid #b9b2a4; outline-offset: 2px;}
+.cover .tip {
+position: absolute;
+left: 50%;
+bottom: calc(100% + 2px);
+transform: translateX(-50%) translateY(2px);
+padding: 3px 7px;
+background: #3a382f;
+color: #fff;
+font-size: 11px;
+line-height: 1.3;
+white-space: nowrap;
+border-radius: 4px;
+opacity: 0;
+pointer-events: none;
+transition: opacity .12s ease, transform .12s ease;
+z-index: 5;
+}
+.cover:hover .tip, .cover:focus-within .tip { opacity: 1; transform: translateX(-50%) translateY(0);}
+
+.link {
+flex: 1 1 auto;
+min-width: 0;
+height: 36px;
+border: 0;
+outline: 0;
+background: transparent;
+font: inherit;
+color: inherit;
+padding: 0 4px;
+}
+.link::placeholder { color: #b5b2aa;}
+
+.submit,.primary {
+flex: 0 0 auto;
+height: 36px;
+padding: 0 18px;
+border: 0;
+border-radius: 4px;
+background: #cfc9ba;
+color: #33302a;
+font: inherit;
+font-weight: 600;
+cursor: pointer;
+transition: background .12s ease;
+}
+.submit:hover,.primary:hover { background: #c2bba9;}
+.submit:active,.primary:active { background: #b5ae9b;}
+.submit:disabled,.primary:disabled { opacity:.55; cursor: default;}
+
+.msg { min-height: 15px; padding: 0 2px; color: #8f8c83; font-size: 11.5px; line-height: 1.4;}
+.msg.error { color: #b0564a;}
+
+/* 세로로 긴 아래 칸 */
+.panel {
+flex: 1 1 auto;
+min-height: 320px;
+border: 1px solid #e8e6e0;
+border-radius: 6px;
+padding: 10px;
+display: flex;
+flex-direction: column;
+gap: 8px;
+}
+.panel-head {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+min-height: 24px;
+padding: 0 1px 2px;
+}
+.db-name {
+min-width: 0;
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
+color: #8f8c83;
+font-size: 11.5px;
+}
+.gear {
+flex: 0 0 auto;
+width: 26px;
+height: 26px;
+display: grid;
+place-items: center;
+border: 0;
+border-radius: 4px;
+background: transparent;
+color: #a8a499;
+cursor: pointer;
+}
+.gear:hover { background: #f4f2ec; color: #6f6b60;}
+.gear:focus-visible,.item:focus-visible,.choice:focus-visible,.secondary:focus-visible {
+outline: 1px solid #b9b2a4;
+outline-offset: 2px;
+}
+
+.setup { display: flex; flex-direction: column; gap: 10px; padding: 2px 2px 4px;}
+.setup-title { font-weight: 700; font-size: 13px;}
+.setup ol {
+margin: 0;
+padding-left: 17px;
+color: #55524a;
+line-height: 1.65;
+}
+.setup li + li { margin-top: 5px;}
+.setup b { color: #33302a; font-weight: 600;}
+.token-form { display: flex; gap: 6px;}
+.token-form input {
+flex: 1 1 auto;
+min-width: 0;
+height: 36px;
+border: 1px solid #e2e0da;
+border-radius: 4px;
+padding: 0 9px;
+font: inherit;
+color: inherit;
+outline: 0;
+background: #fff;
+}
+.token-form input:focus { border-color: #c9c4b8;}
+.token-form input::placeholder { color: #b5b2aa;}
+.db-choices { display: flex; flex-direction: column; gap: 6px;}
+.db-choices:empty { display: none;}
+.setup-actions { display: flex; gap: 6px;}
+.setup-actions:empty { display: none;}
+.secondary {
+height: 32px;
+padding: 0 12px;
+border: 1px solid #e2e0da;
+border-radius: 4px;
+background: #fff;
+color: #55524a;
+font: inherit;
+font-weight: 600;
+cursor: pointer;
+}
+.secondary:hover { border-color: #cfccc4;}
+.setup-note { margin: 0; color: #8f8c83; font-size: 11.5px; line-height: 1.55;}
+
+.list { flex: 1 1 auto; display: flex; flex-direction: column; gap: 8px;}
+.empty {
+flex: 1;
+min-height: 260px;
+display: grid;
+place-items: center;
+color: #d8d5cc;
+}
+.choice-head { padding: 1px 2px 0; color: #55524a; font-weight: 600;}
+.item,.choice {
+width: 100%;
+text-align: left;
+background: #fff;
+border: 1px solid #e8e6e0;
+border-radius: 5px;
+padding: 9px 10px;
+font: inherit;
+color: inherit;
+text-decoration: none;
+cursor: pointer;
+display: flex;
+align-items: center;
+gap: 9px;
+min-height: 44px;
+}
+.item:hover,.choice:hover { border-color: #d5d1c6;}
+.item-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px;}
+.item .t, .choice .t {
+font-weight: 600;
+line-height: 1.45;
+overflow-wrap: anywhere;
+}
+.item .s, .choice .s { color: #8f8c83; font-size: 11.5px; line-height: 1.45; overflow-wrap: anywhere;}
+.item .tag {
+align-self: flex-start;
+padding: 1px 6px;
+background: #efede7;
+border-radius: 3px;
+color: #7a766b;
+font-size: 10.5px;
+line-height: 1.5;
+}
+.thumb {
+flex: 0 0 auto;
+width: 38px;
+height: 38px;
+object-fit: cover;
+border-radius: 4px;
+background: #efede7;
+}
+
+/* 등록 뒤 뜨는 창 */
+.scrim {
+position: fixed;
+inset: 0;
+background: rgba(58, 56, 47,.28);
+display: none;
+place-items: center;
+padding: 18px;
+z-index: 20;
+}
+.scrim.open { display: grid;}
+.dialog {
+width: min(320px, 100%);
+background: #fff;
+border: 1px solid #e2e0da;
+border-radius: 6px;
+padding: 16px 16px 13px;
+display: flex;
+flex-direction: column;
+gap: 6px;
+}
+.dialog .dt { font-weight: 700; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere;}
+.dialog .ds { color: #8f8c83; font-size: 11.5px; line-height: 1.55; overflow-wrap: anywhere;}
+.dialog .row { display: flex; gap: 6px; margin-top: 6px;}
+.dialog button,.dialog a {
+flex: 1;
+height: 36px;
+border-radius: 4px;
+font: inherit;
+font-weight: 600;
+cursor: pointer;
+display: grid;
+place-items: center;
+text-decoration: none;
+}
+.dialog .open-notion { border: 0; background: #cfc9ba; color: #33302a;}
+.dialog .open-notion:hover { background: #c2bba9;}
+.dialog .close { border: 1px solid #e2e0da; background: #fff; color: #55524a;}
+.dialog .close:hover { border-color: #cfccc4;}
+
+@media (prefers-reduced-motion: reduce) {
+* { transition: none!important;}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+<form class="bar" id="bar" autocomplete="off">
+<label class="cover">
+<input type="checkbox" id="cover" aria-label="커버곡" />
+<span class="tip">커버곡</span>
+</label>
+<input class="link" id="link" type="url" inputmode="url" placeholder="유튜브 링크" aria-label="유튜브 링크" />
+<button class="submit" id="submit" type="submit">등록</button>
+</form>
+<div class="msg" id="msg" role="status" aria-live="polite"></div>
+
+<section class="panel" id="panel" aria-label="노래 등록">
+<div class="panel-head" id="panelHead" hidden>
+<span class="db-name" id="dbName"></span>
+<button class="gear" id="gear" type="button" aria-label="연결 설정" title="연결 설정">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="12" cy="12" r="3" />
+<path d="M19.4 15a1.65 1.65 0 0 0.33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0.33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+</svg>
+</button>
+</div>
+
+<section class="setup" id="setup" aria-label="노션 연결" hidden>
+<div class="setup-title" id="setupTitle">처음 한 번만 연결해요</div>
+<ol>
+<li>노션 <b>설정 → 연결</b>에서 개발자 모드를 켜고 <b>새 연결</b>을 만들어요. 이름은 <b>노래 등록</b>, 권한은 <b>읽기·삽입·수정</b>을 켜요.</li>
+<li>음악리스트 오른쪽 위 <b>••• → 연결 추가</b>에서 방금 만든 연결을 골라요.</li>
+<li>연결의 <b>API 토큰</b>을 아래에 붙여넣어요.</li>
+</ol>
+<form class="token-form" id="tokenForm" autocomplete="off">
+<input id="token" type="password" placeholder="API 토큰" aria-label="노션 API 토큰" autocomplete="off" spellcheck="false" />
+<button class="primary" id="connect" type="submit">연결</button>
+</form>
+<div class="db-choices" id="dbChoices"></div>
+<div class="setup-actions">
+<button class="secondary" id="disconnect" type="button" hidden>연결 해제</button>
+<button class="secondary" id="setupClose" type="button" hidden>닫기</button>
+</div>
+<p class="setup-note">토큰은 이 브라우저에만 저장돼요. 작은 텍스트는 음악리스트 기본 템플릿에 설정해두면 그대로 적용돼요.</p>
+</section>
+
+<div class="list" id="list" aria-label="최근 등록"></div>
+</section>
+</main>
+
+<div class="scrim" id="scrim">
+<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dt">
+<div class="dt" id="dt"></div>
+<div class="ds" id="ds"></div>
+<div class="row">
+<a class="open-notion" id="openNotion" href="#" target="_blank" rel="noopener noreferrer">노션에서 보기</a>
+<button class="close" id="close" type="button">닫기</button>
+</div>
+</div>
+</div>
+
+<script>
+var bar = document.getElementById('bar');
+var linkEl = document.getElementById('link');
+var coverEl = document.getElementById('cover');
+var submitEl = document.getElementById('submit');
+var msgEl = document.getElementById('msg');
+var panelHead = document.getElementById('panelHead');
+var dbNameEl = document.getElementById('dbName');
+var gearEl = document.getElementById('gear');
+var setupEl = document.getElementById('setup');
+var setupTitle = document.getElementById('setupTitle');
+var tokenForm = document.getElementById('tokenForm');
+var tokenEl = document.getElementById('token');
+var connectEl = document.getElementById('connect');
+var dbChoicesEl = document.getElementById('dbChoices');
+var disconnectEl = document.getElementById('disconnect');
+var setupCloseEl = document.getElementById('setupClose');
+var listEl = document.getElementById('list');
+var scrim = document.getElementById('scrim');
+var dt = document.getElementById('dt');
+var ds = document.getElementById('ds');
+var openNotionEl = document.getElementById('openNotion');
+
+var STORE_KEY = 'song-register-widget-v1';
+var NOTION_VERSION = '2026-03-11';
+var config = loadConfig();
+var storageOk = true;
+var schema = null;
+var mapping = null;
+var templateCheckedFor = '';
+var hasDefaultTemplate = false;
+var relationSchemaCache = {};
+var busy = false;
+var pendingChoice = null;
+
+var ARTIST_ALIASES = [
+['SEVENTEEN', '세븐틴'], ['BTS', '방탄소년단'], ['BLACKPINK', '블랙핑크'],
+['TWICE', '트와이스'], ['Stray Kids', '스트레이키즈'], ['aespa', '에스파'],
+['IVE', '아이브'], ['NewJeans', '뉴진스'], ['LE SSERAFIM', '르세라핌'],
+['(G)I-DLE', '(여자)아이들'], ['Red Velvet', '레드벨벳'], ['EXO', '엑소'],
+['IU', '아이유'], ['YOASOBI', '요아소비'], ['Busker Busker', '버스커버스커'],
+['Girls\' Generation', '소녀시대'], ['SHINee', '샤이니'], ['BIGBANG', '빅뱅'],
+['WINNER', '위너'], ['iKON', '아이콘'], ['ATEEZ', '에이티즈'],
+['ENHYPEN', '엔하이픈'], ['TOMORROW X TOGETHER', '투모로우바이투게더'],
+['TXT', '투모로우바이투게더'], ['ITZY', '있지'], ['NMIXX', '엔믹스'],
+['ZEROBASEONE', '제로베이스원'], ['RIIZE', '라이즈'], ['BOYNEXTDOOR', '보이넥스트도어']
+];
+var SEVENTEEN_NAMES = [
+'SEVENTEEN', '세븐틴', 'S.COUPS', '에스쿱스', 'JEONGHAN', '정한', 'JOSHUA', '조슈아',
+'JUN', '준', 'HOSHI', '호시', 'WONWOO', '원우', 'WOOZI', '우지', 'THE 8', '디에잇',
+'MINGYU', '민규', 'DK', '도겸', 'SEUNGKWAN', '승관', 'VERNON', '버논', 'DINO', '디노'
+];
+
+function loadConfig() {
+try {
+var raw = window.localStorage.getItem(STORE_KEY);
+var parsed = raw? JSON.parse(raw): {};
+return {
+token: parsed.token || '',
+dataSourceId: parsed.dataSourceId || '',
+dataSourceName: parsed.dataSourceName || ''
+};
+} catch (e) {
+return { token: '', dataSourceId: '', dataSourceName: ''};
+}
+}
+function saveConfig() {
+try {
+window.localStorage.setItem(STORE_KEY, JSON.stringify(config));
+storageOk = true;
+} catch (e) {
+storageOk = false;
+}
+}
+function clearConfig() {
+config = { token: '', dataSourceId: '', dataSourceName: ''};
+schema = null;
+mapping = null;
+templateCheckedFor = '';
+try { window.localStorage.removeItem(STORE_KEY);} catch (e) {}
+}
+function isConfigured() { return!!(config.token && config.dataSourceId);}
+
+function setMsg(text, isError) {
+msgEl.textContent = text || '';
+msgEl.className = 'msg' + (isError? ' error': '');
+if (!isError) bar.classList.remove('error');
+}
+function setBusy(next, label) {
+busy = next;
+submitEl.disabled = next;
+connectEl.disabled = next;
+submitEl.textContent = next? (label || '…'): '등록';
+}
+function sleep(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms);});}
+function cleanSpaces(text) { return String(text || '').replace(/\s+/g, ' ').trim();}
+function unique(list) {
+var seen = {};
+return list.filter(function (item) {
+var key = String(item || '').toLowerCase();
+if (!key || seen[key]) return false;
+seen[key] = true;
+return true;
+});
+}
+function normalize(text) {
+return String(text || '')
+.normalize('NFKC')
+.toLowerCase()
+.replace(/&/g, 'and')
+.replace(/[^0-9a-z가-힣ぁ-んァ-ヶ一-龯]/g, '');
+}
+function hasHangul(text) { return /[가-힣]/.test(String(text || ''));}
+function hasJapanese(text) { return /[ぁ-んァ-ヶ]/.test(String(text || ''));}
+function plainRichText(parts) {
+if (!Array.isArray(parts)) return '';
+return parts.map(function (part) { return part.plain_text || (part.text && part.text.content) || '';}).join('');
+}
+function chunkText(text) {
+var value = String(text || '');
+var chunks = [];
+for (var i = 0; i < value.length; i += 1900) {
+chunks.push({ type: 'text', text: { content: value.slice(i, i + 1900)}});
+}
+return chunks.length? chunks: [{ type: 'text', text: { content: ''}}];
+}
+
+function fetchJson(url, options) {
+options = options || {};
+var controller = window.AbortController? new AbortController(): null;
+var timer = controller? setTimeout(function () { controller.abort();}, options.timeout || 20000): null;
+var init = {
+method: options.method || 'GET',
+headers: options.headers || {}
+};
+if (controller) init.signal = controller.signal;
+if (options.body!== undefined) init.body = typeof options.body === 'string'? options.body: JSON.stringify(options.body);
+return fetch(url, init).then(function (response) {
+if (timer) clearTimeout(timer);
+return response.text().then(function (text) {
+var data = null;
+try { data = text? JSON.parse(text): null;} catch (e) {}
+if (!response.ok) {
+var err = new Error((data && data.message) || ('요청이 실패했어요 (' + response.status + ')'));
+err.status = response.status;
+err.code = data && data.code;
+err.data = data;
+throw err;
+}
+return data;
+});
+}).catch(function (err) {
+if (timer) clearTimeout(timer);
+if (err && err.name === 'AbortError') throw new Error('응답이 너무 늦어요. 잠시 뒤 다시 눌러주세요.');
+throw err;
+});
+}
+
+function notion(path, options) {
+options = options || {};
+var token = options.token || config.token;
+var headers = {
+'Authorization': 'Bearer ' + token,
+'Notion-Version': NOTION_VERSION
+};
+if (options.body!== undefined) headers['Content-Type'] = 'application/json';
+return fetchJson('https://api.notion.com/v1' + path, {
+method: options.method || 'GET',
+headers: headers,
+body: options.body,
+timeout: 25000
+});
+}
+function notionErrorMessage(err) {
+if (!err) return '노션에 연결하지 못했어요.';
+if (err.status === 401) return '토큰이 맞지 않아요. API 토큰을 다시 확인해주세요.';
+if (err.status === 403) return '연결 권한에서 읽기·삽입·수정을 켜주세요.';
+if (err.status === 404) return '음악리스트에 연결을 초대했는지 확인해주세요.';
+if (err.status === 429) return '요청이 많아요. 잠시 뒤 다시 눌러주세요.';
+if (err.message && /failed to fetch|network/i.test(err.message)) return '인터넷 연결을 확인해주세요.';
+return cleanSpaces(err.message).slice(0, 220) || '노션에 연결하지 못했어요.';
+}
+
+function dataSourceTitle(item) {
+return cleanSpaces(plainRichText(item && item.title)) || '이름 없는 데이터베이스';
+}
+function showSetup(show) {
+setupEl.hidden =!show;
+setupTitle.textContent = isConfigured()? '연결 설정': '처음 한 번만 연결해요';
+disconnectEl.hidden =!config.token;
+setupCloseEl.hidden =!isConfigured();
+tokenEl.placeholder = config.token? '새 API 토큰 (바꿀 때만)': 'API 토큰';
+connectEl.textContent = isConfigured()? '다시 찾기': '연결';
+if (!isConfigured()) listEl.hidden = show;
+else listEl.hidden = false;
+}
+function updatePanelHead() {
+panelHead.hidden =!isConfigured();
+dbNameEl.textContent = config.dataSourceName || '';
+}
+function renderEmpty() {
+listEl.innerHTML = '';
+var empty = document.createElement('div');
+empty.className = 'empty';
+empty.setAttribute('aria-hidden', 'true');
+empty.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg>';
+listEl.appendChild(empty);
+}
+
+function buildMapping(properties) {
+var props = Object.keys(properties || {}).map(function (name) {
+var prop = properties[name] || {};
+return Object.assign({ name: name}, prop);
+});
+function find(keywords, types, excludeWords) {
+var best = null;
+var bestScore = -1;
+props.forEach(function (prop) {
+if (types && types.indexOf(prop.type) === -1) return;
+var normalizedName = normalize(prop.name);
+if (excludeWords && excludeWords.some(function (word) { return normalizedName.indexOf(normalize(word))!== -1;})) return;
+keywords.forEach(function (keyword) {
+var normalizedKeyword = normalize(keyword);
+var score = -1;
+if (normalizedName === normalizedKeyword) score = 100;
+else if (normalizedName.indexOf(normalizedKeyword) === 0) score = 80;
+else if (normalizedName.indexOf(normalizedKeyword)!== -1) score = 60;
+if (score > bestScore) { bestScore = score; best = prop;}
+});
+});
+return bestScore >= 0? best: null;
+}
+var tj = find(['TJ', '태진'], ['rich_text', 'number', 'select']);
+var ky = find(['금영', 'KY'], ['rich_text', 'number', 'select']);
+var karaoke = find(['노래방번호', '노래방', 'karaoke'], ['rich_text', 'number', 'select'], ['TJ', '태진', '금영', 'KY']);
+if (karaoke && ((tj && karaoke.name === tj.name) || (ky && karaoke.name === ky.name))) karaoke = null;
+return {
+props: props,
+title: props.filter(function (prop) { return prop.type === 'title';})[0] || null,
+artist: find(['가수', '아티스트', 'singer', 'artist', '보컬'], ['rich_text', 'select', 'multi_select', 'relation']),
+release: find(['발매일', '발매', 'release', '출시일', '날짜'], ['date', 'rich_text', 'number']),
+karaoke: karaoke,
+tj: tj,
+ky: ky,
+album: find(['앨범', 'album'], ['rich_text', 'select', 'multi_select', 'relation'], ['표지', '이미지', '사진', '커버']),
+profile: find(['프로필', 'profile'], ['relation', 'rich_text', 'select', 'multi_select']),
+coverSong: find(['커버곡', '커버 여부', 'cover'], ['checkbox', 'select', 'status', 'multi_select'], ['표지', '이미지', '사진']),
+status: find(['상태', '구분', '종류', 'type'], ['select', 'status', 'multi_select']),
+youtube: find(['유튜브', 'youtube', '영상링크', '링크', 'url'], ['url', 'rich_text'], ['가사', 'lyrics']),
+lyrics: find(['가사', 'lyrics'], ['url', 'rich_text']),
+image: find(['앨범표지', '표지', '이미지', '사진', 'artwork', 'coverimage'], ['files'])
+};
+}
+function ensureSchema(force) {
+if (schema && mapping &&!force) return Promise.resolve(schema);
+return notion('/data_sources/' + encodeURIComponent(config.dataSourceId)).then(function (data) {
+schema = data;
+mapping = buildMapping(data.properties || {});
+if (data.title) {
+config.dataSourceName = dataSourceTitle(data);
+saveConfig();
+updatePanelHead();
+}
+return data;
+});
+}
+function propertyPlain(page, prop) {
+if (!page ||!prop ||!page.properties) return '';
+var value = page.properties[prop.name];
+if (!value) return '';
+if (value.type === 'title') return plainRichText(value.title);
+if (value.type === 'rich_text') return plainRichText(value.rich_text);
+if (value.type === 'select') return value.select? value.select.name: '';
+if (value.type === 'status') return value.status? value.status.name: '';
+if (value.type === 'multi_select') return (value.multi_select || []).map(function (item) { return item.name;}).join(', ');
+if (value.type === 'date') return value.date? value.date.start: '';
+if (value.type === 'url') return value.url || '';
+if (value.type === 'number') return value.number === null || value.number === undefined? '': String(value.number);
+if (value.type === 'checkbox') return value.checkbox? '예': '';
+if (value.type === 'relation') return (value.relation || []).map(function (item) { return item.id;}).join(', ');
+return '';
+}
+function pageTitle(page) {
+if (!page ||!page.properties) return '제목 없음';
+var names = Object.keys(page.properties);
+for (var i = 0; i < names.length; i++) {
+var value = page.properties[names[i]];
+if (value && value.type === 'title') return plainRichText(value.title) || '제목 없음';
+}
+return '제목 없음';
+}
+function renderRecent(pages) {
+listEl.innerHTML = '';
+if (!pages ||!pages.length) { renderEmpty(); return;}
+pages.forEach(function (page) {
+var a = document.createElement('a');
+a.className = 'item';
+a.href = page.url || '#';
+a.target = '_blank';
+a.rel = 'noopener noreferrer';
+var main = document.createElement('span');
+main.className = 'item-main';
+var coverValue = mapping && mapping.coverSong? propertyPlain(page, mapping.coverSong): '';
+var statusValue = mapping && mapping.status? propertyPlain(page, mapping.status): '';
+if (/커버|cover/i.test(coverValue + ' ' + statusValue)) {
+var tag = document.createElement('span');
+tag.className = 'tag';
+tag.textContent = '커버곡';
+main.appendChild(tag);
+}
+var title = document.createElement('span');
+title.className = 't';
+title.textContent = pageTitle(page);
+main.appendChild(title);
+var bits = [];
+if (mapping && mapping.artist) bits.push(propertyPlain(page, mapping.artist));
+if (mapping && mapping.karaoke) bits.push(propertyPlain(page, mapping.karaoke));
+if (mapping && mapping.release) bits.push(propertyPlain(page, mapping.release));
+bits = bits.filter(Boolean);
+if (bits.length) {
+var sub = document.createElement('span');
+sub.className = 's';
+sub.textContent = bits.join(' · ');
+main.appendChild(sub);
+}
+a.appendChild(main);
+listEl.appendChild(a);
+});
+}
+function loadRecent() {
+if (!isConfigured()) { renderEmpty(); return Promise.resolve();}
+return ensureSchema(false).then(function () {
+return notion('/data_sources/' + encodeURIComponent(config.dataSourceId) + '/query', {
+method: 'POST',
+body: {
+page_size: 8,
+sorts: [{ timestamp: 'last_edited_time', direction: 'descending'}]
+}
+});
+}).then(function (data) {
+renderRecent((data.results || []).filter(function (item) { return item.object === 'page';}));
+}).catch(function (err) {
+renderEmpty();
+showSetup(true);
+setMsg(notionErrorMessage(err), true);
+});
+}
+
+function chooseDataSource(item, token) {
+config.token = token;
+config.dataSourceId = item.id;
+config.dataSourceName = dataSourceTitle(item);
+schema = item;
+mapping = buildMapping(item.properties || {});
+templateCheckedFor = '';
+saveConfig();
+tokenEl.value = '';
+dbChoicesEl.innerHTML = '';
+updatePanelHead();
+showSetup(false);
+setMsg(storageOk? '': '이 창에서만 연결이 유지돼요.', false);
+return loadRecent();
+}
+function renderDataSourceChoices(items, token) {
+dbChoicesEl.innerHTML = '';
+var head = document.createElement('div');
+head.className = 'choice-head';
+head.textContent = '등록할 곳을 골라주세요';
+dbChoicesEl.appendChild(head);
+items.forEach(function (item) {
+var button = document.createElement('button');
+button.type = 'button';
+button.className = 'choice';
+var main = document.createElement('span');
+main.className = 'item-main';
+var title = document.createElement('span');
+title.className = 't';
+title.textContent = dataSourceTitle(item);
+main.appendChild(title);
+button.appendChild(main);
+button.addEventListener('click', function () { chooseDataSource(item, token);});
+dbChoicesEl.appendChild(button);
+});
+}
+function connectWithToken(token) {
+setBusy(true, '연결 중');
+setMsg('음악리스트를 찾고 있어요.', false);
+dbChoicesEl.innerHTML = '';
+function search(query) {
+return notion('/search', {
+method: 'POST',
+token: token,
+body: {
+query: query,
+filter: { property: 'object', value: 'data_source'},
+page_size: 100
+}
+}).then(function (data) {
+return (data.results || []).filter(function (item) { return item.object === 'data_source';});
+});
+}
+return search('음악').then(function (items) {
+if (items.length) return items;
+return search('');
+}).then(function (items) {
+if (!items.length) {
+config.token = token;
+config.dataSourceId = '';
+config.dataSourceName = '';
+saveConfig();
+updatePanelHead();
+showSetup(true);
+setMsg('연결은 됐지만 음악리스트가 안 보여요. 음악리스트에 연결을 초대했는지 확인해주세요.', true);
+return;
+}
+var ranked = items.map(function (item) {
+var title = normalize(dataSourceTitle(item));
+var score = 0;
+if (title.indexOf('음악리스트')!== -1) score += 100;
+if (title.indexOf('음악')!== -1) score += 60;
+if (title.indexOf('노래')!== -1) score += 40;
+if (title.indexOf('music')!== -1) score += 40;
+return { item: item, score: score};
+}).sort(function (a, b) { return b.score - a.score;});
+if (ranked.length === 1 || (ranked[0].score >= 60 && ranked[0].score > ranked[1].score)) {
+return chooseDataSource(ranked[0].item, token);
+}
+config.token = token;
+saveConfig();
+showSetup(true);
+renderDataSourceChoices(ranked.map(function (entry) { return entry.item;}), token);
+setMsg('', false);
+}).catch(function (err) {
+showSetup(true);
+setMsg(notionErrorMessage(err), true);
+}).then(function () {
+setBusy(false);
+});
+}
+
+function videoId(url) {
+try {
+var u = new URL(String(url || '').trim());
+var host = u.hostname.replace(/^(www\.|m\.)/, '');
+if (host === 'youtu.be') return u.pathname.split('/')[1] || '';
+if (host === 'youtube.com' || host === 'music.youtube.com' || host === 'youtube-nocookie.com') {
+if (u.searchParams.get('v')) return u.searchParams.get('v');
+var parts = u.pathname.split('/').filter(Boolean);
+if ((parts[0] === 'shorts' || parts[0] === 'live' || parts[0] === 'embed') && parts[1]) return parts[1];
+}
+} catch (e) {}
+return '';
+}
+function cleanChannel(channel) {
+return cleanSpaces(String(channel || '')
+.replace(/\s*-\s*Topic$/i, '')
+.replace(/\s*(Official|공식|VEVO)$/i, ''));
+}
+function cleanArtist(artist) {
+return cleanSpaces(String(artist || '')
+.replace(/\s*-\s*Topic$/i, '')
+.replace(/\s*(Official|공식|VEVO)$/i, '')
+.replace(/\b(cover|official)\b/gi, ' ')
+.replace(/(^|[\s[(（])커버(?=$|[\s\])）])/g, '$1')
+.replace(/^[\[\u3010(\uFF08]+|[\]\u3011)\uFF09]+$/g, '')
+.replace(/\s*[（(][^）)]*$/, ''));
+}
+function cleanSongTitle(title) {
+var value = cleanSpaces(String(title || '')
+.replace(/#[^\s#]+/g, ' ')
+.replace(/\b(official\s*)?(music\s*)?(video|audio|mv|m\/v|lyric\s*video|visualizer|teaser)\b/gi, ' ')
+.replace(/(공식\s*)?(뮤직비디오|뮤직 비디오|음원|가사\s*영상|티저)/g, ' ')
+.replace(/\s*[\[\u3010(\uFF08][^\]\u3011)\uFF09]*(cover|커버|歌ってみた|불러보았다|official|mv|lyrics|가사|audio|video|performance|choreography|dance practice)[^\]\u3011)\uFF09]*[\]\u3011)\uFF09]\s*/gi, ' ')
+.replace(/\s*[-–—|/]\s*(cover|커버|歌ってみた|불러보았다).*$/i, ' ')
+.replace(/\s+(cover|커버|歌ってみた|불러보았다)$/i, ' '));
+return value.replace(/^[\s\-–—|/]+|[\s\-–—|/]+$/g, '');
+}
+function parseVideo(video, isCover) {
+var rawTitle = cleanSpaces(video.title || '');
+var channel = cleanChannel(video.channel || '');
+var working = rawTitle
+.replace(/\u3010[^\u3011]*(歌ってみた|cover|커버|official|mv)[^\u3011]*\u3011/gi, ' ')
+.replace(/\[[^\]]*(cover|커버|official|mv|lyrics|가사|audio|video)[^\]]*\]/gi, ' ')
+.replace(/\s*[（(][^）)]*(cover|커버|歌ってみた|official|mv|lyrics|가사)[^）)]*[）)]/gi, ' ')
+.replace(/\s*\|\s*.*(cover by|official|lyrics|가사|music video).*$/i, ' ')
+.replace(/／/g, '/');
+working = cleanSpaces(working);
+var candidates = [];
+function add(artist, title, score) {
+artist = cleanArtist(artist);
+title = cleanSongTitle(title);
+if (!title || title.length > 120) return;
+if (artist && normalize(artist) === normalize(title)) artist = '';
+var existing = candidates.filter(function (candidate) {
+return normalize(candidate.artist) === normalize(artist) && normalize(candidate.title) === normalize(title);
+})[0];
+if (existing) existing.score = Math.max(existing.score, score);
+else candidates.push({ artist: artist, title: title, score: score});
+}
+var quoted = working.match(/^(.{1,60}?)\s*['‘’"“”「『](.{1,100}?)['’"」』]/);
+if (quoted) add(quoted[1], quoted[2], 95);
+var bracketArtist = working.match(/^[\[\u3010]([^\]\u3011]{1,50})[\]\u3011]\s*(.+)$/);
+if (bracketArtist) add(bracketArtist[1], bracketArtist[2], 82);
+var dashParts = working.split(/\s[-–—]\s/);
+if (dashParts.length >= 2) {
+var left = dashParts[0];
+var right = dashParts.slice(1).join(' - ');
+add(left, right, artistMatchScore(left, channel) > 20? 92: 76);
+add(right, left, artistMatchScore(right, channel) > 20? 92: 68);
+}
+var slashParts = working.split(/\s*\/\s*/);
+if (slashParts.length >= 2) {
+add(slashParts[1], slashParts[0], 78);
+add(slashParts[0], slashParts[1], 70);
+}
+var parenArtist = working.match(/^(.+?)\s*[（(]([^）)]{1,50})[）)]\s*(?:cover|커버|歌ってみた)?$/i);
+if (parenArtist &&!hasJapanese(parenArtist[2])) add(parenArtist[2], parenArtist[1], 72);
+if (!isCover && channel) {
+var titleWithoutChannel = working;
+if (normalize(working).indexOf(normalize(channel)) === 0) {
+titleWithoutChannel = working.slice(channel.length).replace(/^[\s\-–—:'‘’"“”「『]+/, '').replace(/['’"」』].*$/, '');
+}
+add(channel, titleWithoutChannel, 84);
+}
+add('', working, 45);
+candidates.sort(function (a, b) { return b.score - a.score;});
+return { rawTitle: rawTitle, channel: channel, candidates: candidates.slice(0, 6)};
+}
+function artistVariants(name) {
+var values = [cleanArtist(name)];
+var paren = String(name || '').match(/[（(]([^）)]+)[）)]/);
+if (paren) values.push(cleanArtist(paren[1]));
+values.push(cleanArtist(String(name || '').replace(/[（(][^）)]*[）)]/g, ' ')));
+String(name || '').split(/\s*(?:,|&|\+|feat\.?|ft\.?|with)\s*/i).forEach(function (part) {
+values.push(cleanArtist(part));
+});
+var expanded = values.slice();
+values.forEach(function (value) {
+ARTIST_ALIASES.forEach(function (pair) {
+if (normalize(value) === normalize(pair[0])) expanded.push(pair[1]);
+if (normalize(value) === normalize(pair[1])) expanded.push(pair[0]);
+});
+});
+return unique(expanded.filter(Boolean));
+}
+function textMatchScore(a, b, exactScore, containsScore) {
+var left = normalize(a);
+var right = normalize(b);
+if (!left ||!right) return 0;
+if (left === right) return exactScore;
+if (Math.min(left.length, right.length) >= 2 && (left.indexOf(right)!== -1 || right.indexOf(left)!== -1)) return containsScore;
+var leftTokens = String(a || '').toLowerCase().split(/[^0-9a-z가-힣ぁ-んァ-ヶ一-龯]+/).filter(Boolean);
+var rightTokens = String(b || '').toLowerCase().split(/[^0-9a-z가-힣ぁ-んァ-ヶ一-龯]+/).filter(Boolean);
+if (!leftTokens.length ||!rightTokens.length) return 0;
+var hits = leftTokens.filter(function (token) { return rightTokens.indexOf(token)!== -1;}).length;
+return Math.round((hits / Math.max(leftTokens.length, rightTokens.length)) * containsScore);
+}
+function artistMatchScore(a, b) {
+var best = 0;
+artistVariants(a).forEach(function (left) {
+artistVariants(b).forEach(function (right) {
+best = Math.max(best, textMatchScore(left, right, 45, 28));
+});
+});
+return best;
+}
+function titleVariants(title) {
+var values = [cleanSongTitle(title)];
+var paren = String(title || '').match(/[（(]([^）)]+)[）)]/);
+if (paren) values.push(cleanSongTitle(paren[1]));
+values.push(cleanSongTitle(String(title || '').replace(/[（(][^）)]*[）)]/g, ' ')));
+values.push(values[0].replace(/\s+/g, ''));
+return unique(values.filter(Boolean));
+}
+function titleMatchScore(a, b) {
+var best = 0;
+titleVariants(a).forEach(function (left) {
+titleVariants(b).forEach(function (right) {
+best = Math.max(best, textMatchScore(left, right, 60, 38));
+});
+});
+return best;
+}
+function versionPenalty(text, videoTitle) {
+var value = String(text || '').toLowerCase();
+var source = String(videoTitle || '').toLowerCase();
+var penalty = 0;
+[
+[/instrumental|inst\.|mr\b|반주|연주곡/, 38],
+[/karaoke|노래방/, 42],
+[/tribute|cover version|made famous/, 36],
+[/sped up|slowed|nightcore/, 28],
+[/\blive\b|라이브/, 24],
+[/remix/, 20],
+[/acoustic/, 10],
+[/remaster/, 6]
+].forEach(function (rule) {
+if (rule[0].test(value) &&!rule[0].test(source)) penalty += rule[1];
+});
+return penalty;
+}
+function scoreItunesResult(result, parsed, rank, queryCandidate, country) {
+var titleScore = 0;
+var artistScore = 0;
+parsed.candidates.forEach(function (candidate) {
+titleScore = Math.max(titleScore, titleMatchScore(result.trackName, candidate.title));
+if (candidate.artist) artistScore = Math.max(artistScore, artistMatchScore(result.artistName, candidate.artist));
+});
+var channelScore = artistMatchScore(result.artistName, parsed.channel);
+var rankBonus = queryCandidate && queryCandidate.artist && queryCandidate.title
+? Math.max(0, 26 - rank * 7)
+: Math.max(0, 12 - rank * 4);
+var preferredCountry = hasJapanese(parsed.rawTitle) ? 'JP' : 'US';
+var score = titleScore + Math.max(artistScore, Math.round(channelScore * 0.7)) + rankBonus;
+score += country === preferredCountry ? 8 : -8;
+if (queryCandidate && queryCandidate.artist && artistScore < 10 && channelScore < 10) score -= 35;
+if (titleScore === 0 && artistScore >= 45 && rank === 0 && country === preferredCountry &&
+queryCandidate && queryCandidate.score >= 68 && queryCandidate.title && !/^[0-9a-z\s'!?.-]+$/i.test(queryCandidate.title)) {
+score += 15;
+}
+score -= versionPenalty((result.trackName || '') + ' ' + (result.collectionName || ''), parsed.rawTitle);
+if (/greatest hits|best album|compilation/i.test(result.collectionName || '')) score -= 14;
+if (result.releaseDate && new Date(result.releaseDate).getTime() > Date.now() + 86400000) score -= 18;
+return score;
+}
+function searchItunes(term, country, parsed, queryCandidate) {
+var params = new URLSearchParams({
+term: term,
+entity: 'song',
+country: country,
+limit: '25'
+});
+return fetchJson('https://itunes.apple.com/search?' + params.toString(), { timeout: 15000})
+.then(function (data) {
+return (data.results || []).map(function (result, index) {
+result._score = scoreItunesResult(result, parsed, index, queryCandidate, country);
+result._country = country;
+result._queryCandidate = queryCandidate;
+return result;
+});
+})
+.catch(function () { return [];});
+}
+function dedupeItunes(results) {
+var seen = {};
+return results.slice().sort(function (a, b) { return b._score - a._score; }).filter(function (result) {
+var key = [normalize(result.artistName), normalize(result.trackName), normalize(result.collectionName), result.releaseDate || ''].join('|');
+if (seen[key]) return false;
+seen[key] = true;
+return true;
+}).sort(function (a, b) { return b._score - a._score;});
+}
+function chooseEarliestNearBest(results) {
+if (!results.length) return null;
+var best = results[0];
+var near = results.filter(function (result) {
+return result._score >= best._score - 6 &&
+normalize(result.artistName) === normalize(best.artistName) &&
+normalize(result.trackName) === normalize(best.trackName) &&
+result.releaseDate;
+}).sort(function (a, b) {
+return new Date(a.releaseDate) - new Date(b.releaseDate);
+});
+return near[0] || best;
+}
+function findItunesMatch(parsed) {
+var queries = [];
+parsed.candidates.slice(0, 3).forEach(function (candidate) {
+if (candidate.artist && candidate.title) queries.push({ term: candidate.artist + ' ' + candidate.title, candidate: candidate});
+queries.push({ term: candidate.title, candidate: candidate});
+});
+queries.push({ term: cleanSongTitle(parsed.rawTitle), candidate: parsed.candidates[0] || null});
+var seenTerms = {};
+queries = queries.filter(function (query) {
+var key = normalize(query.term);
+if (!key || seenTerms[key]) return false;
+seenTerms[key] = true;
+return true;
+}).slice(0, 4);
+var countries = hasJapanese(parsed.rawTitle)? ['JP', 'US']: ['US', 'JP'];
+var all = [];
+var chain = Promise.resolve();
+queries.forEach(function (query, queryIndex) {
+countries.forEach(function (country, countryIndex) {
+chain = chain.then(function () {
+var current = dedupeItunes(all);
+if (current.length && current[0]._score >= 92 && queryIndex + countryIndex > 0) return null;
+if (queryIndex > 1 && current.length && current[0]._score >= 82) return null;
+return searchItunes(query.term, country, parsed, query.candidate).then(function (results) {
+all = all.concat(results);
+});
+});
+});
+});
+return chain.then(function () {
+var results = dedupeItunes(all).filter(function (result) { return result._score >= 55;});
+if (!results.length) return { match: null, choices: []};
+var best = chooseEarliestNearBest(results);
+var distinct = [];
+var seen = {};
+results.forEach(function (result) {
+var key = normalize(result.artistName) + '|' + normalize(result.trackName);
+if (!seen[key]) { seen[key] = true; distinct.push(result);}
+});
+var runner = distinct.filter(function (result) {
+return normalize(result.artistName) + '|' + normalize(result.trackName)!== normalize(best.artistName) + '|' + normalize(best.trackName);
+})[0];
+var ambiguous = best._score < 85 || (runner && runner._score >= best._score - 7 && runner._score >= 68);
+return {
+match: ambiguous? null: best,
+choices: ambiguous? distinct.slice(0, 4): []
+};
+});
+}
+
+function karaokeRows(brand, kind, query) {
+if (!query) return Promise.resolve([]);
+var url = 'https://api.manana.kr/karaoke/' + kind + '/' + encodeURIComponent(query) + '.json?brand=' + brand;
+return fetchJson(url, { timeout: 15000}).then(function (data) {
+return Array.isArray(data)? data: [];
+}).catch(function () { return [];});
+}
+function scoreKaraokeRow(row, titleOptions, artistOptions, releaseYear, videoTitle) {
+var titleScore = 0;
+var artistScore = 0;
+titleOptions.forEach(function (title) {
+titleScore = Math.max(titleScore, titleMatchScore(row.title, title));
+});
+artistOptions.forEach(function (artist) {
+artistScore = Math.max(artistScore, artistMatchScore(row.singer, artist));
+});
+var score = titleScore + artistScore;
+if (releaseYear && row.release && row.release.indexOf(String(releaseYear)) === 0) score += 5;
+score -= versionPenalty(row.title, videoTitle);
+return score;
+}
+function findKaraokeForBrand(brand, titleOptions, artistOptions, releaseYear, videoTitle) {
+var rows = [];
+var chain = Promise.resolve();
+unique(titleOptions.flatMap(function (title) {
+return [title, title.replace(/\s+/g, '')];
+})).slice(0, 5).forEach(function (title) {
+chain = chain.then(function () {
+return karaokeRows(brand, 'song', title).then(function (found) { rows = rows.concat(found);});
+});
+});
+return chain.then(function () {
+function bestFrom(list) {
+var seen = {};
+return list.filter(function (row) {
+if (!row || seen[row.no]) return false;
+seen[row.no] = true;
+return true;
+}).map(function (row) {
+row._score = scoreKaraokeRow(row, titleOptions, artistOptions, releaseYear, videoTitle);
+return row;
+}).sort(function (a, b) { return b._score - a._score;})[0] || null;
+}
+var best = bestFrom(rows);
+if (best && best._score >= 82) return best;
+var singerChain = Promise.resolve();
+unique(artistOptions.flatMap(artistVariants)).slice(0, 3).forEach(function (artist) {
+singerChain = singerChain.then(function () {
+return karaokeRows(brand, 'singer', artist).then(function (found) { rows = rows.concat(found);});
+});
+});
+return singerChain.then(function () {
+best = bestFrom(rows);
+return best && best._score >= 82? best: null;
+});
+});
+}
+function findKaraoke(titleOptions, artistOptions, releaseYear, videoTitle) {
+return Promise.all([
+findKaraokeForBrand('tj', titleOptions, artistOptions, releaseYear, videoTitle),
+findKaraokeForBrand('kumyoung', titleOptions, artistOptions, releaseYear, videoTitle)
+]).then(function (found) {
+return {
+tj: found[0] ? String(found[0].no) : '',
+ky: found[1] ? String(found[1].no) : '',
+rowTj: found[0] || null,
+rowKy: found[1] || null
+};
+});
+}
+function karaokeText(karaoke) {
+if (karaoke.tj && karaoke.ky) return karaoke.tj + '/' + karaoke.ky;
+if (karaoke.tj) return karaoke.tj;
+if (karaoke.ky) return 'x/' + karaoke.ky;
+return 'x';
+}
+
+function findLyricsLink(titleOptions, artistOptions) {
+var attempts = [];
+artistOptions.slice(0, 2).forEach(function (artist) {
+titleOptions.slice(0, 2).forEach(function (title) {
+attempts.push({ artist: artist, title: title});
+});
+});
+var chain = Promise.resolve(null);
+attempts.slice(0, 3).forEach(function (attempt) {
+chain = chain.then(function (found) {
+if (found) return found;
+var params = new URLSearchParams({
+track_name: attempt.title,
+artist_name: attempt.artist
+});
+return fetchJson('https://lrclib.net/api/search?' + params.toString(), {
+headers: { 'Lrclib-Client': 'Song Register Widget 1.0'},
+timeout: 15000
+}).then(function (data) {
+if (!Array.isArray(data)) return null;
+var scored = data.map(function (item) {
+item._score = titleMatchScore(item.trackName, attempt.title) + artistMatchScore(item.artistName, attempt.artist);
+return item;
+}).sort(function (a, b) { return b._score - a._score;});
+return scored[0] && scored[0]._score >= 82? scored[0]: null;
+}).catch(function () { return null;});
+});
+});
+return chain.then(function (found) {
+return found && found.id? 'https://lrclib.net/api/get/' + encodeURIComponent(found.id): '';
+});
+}
+
+function displayTitleFor(parsed, match) {
+var candidates = parsed.candidates;
+var queryCandidate = match && match._queryCandidate;
+if (queryCandidate && queryCandidate.score >= 68 && titleMatchScore(queryCandidate.title, match.trackName) >= 38) {
+return queryCandidate.title;
+}
+if (queryCandidate && hasHangul(queryCandidate.title) && queryCandidate.score >= 68 && !hasJapanese(match.trackName)) {
+return queryCandidate.title;
+}
+var koreanCandidate = candidates.filter(function (candidate) {
+return hasHangul(candidate.title) && candidate.score >= 68 &&
+(!match || !candidate.artist || artistMatchScore(candidate.artist, match.artistName) >= 28);
+})[0];
+var japaneseCandidate = candidates.filter(function (candidate) {
+return hasJapanese(candidate.title) && candidate.score >= 68 &&
+(!match || !candidate.artist || artistMatchScore(candidate.artist, match.artistName) >= 28);
+})[0];
+var matchTitle = match? cleanSongTitle(match.trackName): '';
+if (koreanCandidate && japaneseCandidate && normalize(koreanCandidate.title)!== normalize(japaneseCandidate.title)) {
+return cleanSpaces(koreanCandidate.title.replace(/[（(][^）)]*[）)]/g, '')) + '(' + cleanSpaces(japaneseCandidate.title.replace(/[（(][^）)]*[）)]/g, '')) + ')';
+}
+if (koreanCandidate && hasJapanese(matchTitle)) {
+return cleanSpaces(koreanCandidate.title.replace(/[（(][^）)]*[）)]/g, '')) + '(' + matchTitle + ')';
+}
+if (koreanCandidate && (!matchTitle ||!hasHangul(matchTitle))) return koreanCandidate.title;
+if (matchTitle) return matchTitle.replace(/\s*[（(](?:feat\.?|ft\.?|with)[^）)]*[）)]\s*$/i, '');
+return candidates[0]? candidates[0].title: cleanSongTitle(parsed.rawTitle);
+}
+function displayArtistFor(parsed, match, isCover) {
+var matchArtist = match? cleanArtist(match.artistName): '';
+var candidateArtist = '';
+var queryCandidate = match && match._queryCandidate;
+if (queryCandidate && queryCandidate.artist && (!matchArtist || artistMatchScore(queryCandidate.artist, matchArtist) >= 28)) {
+candidateArtist = queryCandidate.artist;
+}
+parsed.candidates.forEach(function (candidate) {
+if (!candidateArtist && candidate.artist && (!matchArtist || artistMatchScore(candidate.artist, matchArtist) >= 28)) {
+candidateArtist = candidate.artist;
+}
+});
+if (candidateArtist && hasHangul(candidateArtist)) return cleanArtist(candidateArtist.replace(/[（(][^）)]*[）)]/g, ''));
+if (matchArtist) {
+var koreanAlias = artistVariants(matchArtist).filter(hasHangul)[0];
+return koreanAlias || matchArtist;
+}
+if (candidateArtist) return candidateArtist;
+return isCover? '': parsed.channel;
+}
+function cleanAlbumName(match) {
+if (!match ||!match.collectionName) return '';
+var album = cleanSpaces(match.collectionName)
+.replace(/\s*-\s*(Single|EP)$/i, '')
+.replace(/^SEVENTEEN\s+\d+(?:st|nd|rd|th)\s+Mini Album\s*[‘']([^’']+)[’']$/i, '$1')
+.replace(/^SEVENTEEN\s+BEST ALBUM\s*[‘']([^’']+)[’']$/i, '$1');
+return album;
+}
+function releaseDateFor(match) {
+if (!match ||!match.releaseDate) return '';
+var date = String(match.releaseDate).slice(0, 10);
+return /^\d{4}-\d{2}-\d{2}$/.test(date) && date!== '1970-01-01'? date: '';
+}
+function artworkFor(match) {
+if (!match ||!match.artworkUrl100) return '';
+return match.artworkUrl100.replace('100x100bb', '600x600bb');
+}
+function isSeventeenRelated(artist, channel) {
+return [artist, channel].some(function (name) {
+return artistVariants(name).some(function (variant) {
+return SEVENTEEN_NAMES.some(function (known) { return normalize(variant) === normalize(known);});
+});
+});
+}
+
+function relationDataSourceId(prop) {
+var relation = prop && prop.relation;
+if (!relation) return Promise.resolve('');
+if (relation.data_source_id) return Promise.resolve(relation.data_source_id);
+if (relation.database_id) {
+return notion('/databases/' + encodeURIComponent(relation.database_id)).then(function (data) {
+return data.data_sources && data.data_sources[0]? data.data_sources[0].id: '';
+}).catch(function () { return '';});
+}
+return Promise.resolve('');
+}
+function relationSchema(dataSourceId) {
+if (relationSchemaCache[dataSourceId]) return Promise.resolve(relationSchemaCache[dataSourceId]);
+return notion('/data_sources/' + encodeURIComponent(dataSourceId)).then(function (data) {
+var result = { schema: data, mapping: buildMapping(data.properties || {})};
+relationSchemaCache[dataSourceId] = result;
+return result;
+});
+}
+function findRelationPage(prop, title, createIfMissing) {
+return relationDataSourceId(prop).then(function (dataSourceId) {
+if (!dataSourceId) return '';
+return relationSchema(dataSourceId).then(function (info) {
+var titleProp = info.mapping.title;
+if (!titleProp) return '';
+var searchTitles = unique([title].concat(artistVariants(title))).map(function (value) {
+return cleanSpaces(String(value).replace(/[（(][^）)]*[）)]/g, ''));
+}).filter(Boolean).slice(0, 4);
+return Promise.all(searchTitles.map(function (coreTitle) {
+return notion('/data_sources/' + encodeURIComponent(dataSourceId) + '/query', {
+method: 'POST',
+body: {
+page_size: 20,
+filter: {
+property: titleProp.name,
+title: { contains: coreTitle }
+}
+}
+}).then(function (data) {
+return (data.results || []).filter(function (item) { return item.object === 'page'; });
+}).catch(function () { return []; });
+})).then(function (pageGroups) {
+var seenPages = {};
+var pages = [];
+pageGroups.flat().forEach(function (page) {
+if (!seenPages[page.id]) { seenPages[page.id] = true; pages.push(page); }
+});
+var exact = pages.filter(function (page) {
+return artistVariants(pageTitle(page)).some(function (variant) {
+return artistVariants(title).some(function (target) { return normalize(variant) === normalize(target);});
+}) || normalize(pageTitle(page)) === normalize(title);
+})[0];
+if (exact) return exact.id;
+if (createIfMissing === 'contains') {
+var containing = pages.map(function (page) {
+return { page: page, score: titleMatchScore(pageTitle(page), title) };
+}).filter(function (entry) { return entry.score >= 38; })
+.sort(function (a, b) { return b.score - a.score; })[0];
+return containing ? containing.page.id : '';
+}
+if (!createIfMissing) return '';
+var properties = {};
+properties[titleProp.name] = { title: chunkText(title)};
+return notion('/pages', {
+method: 'POST',
+body: {
+parent: { type: 'data_source_id', data_source_id: dataSourceId},
+properties: properties
+}
+}).then(function (page) { return page.id;});
+});
+});
+}).catch(function () { return '';});
+}
+function selectOptionName(prop, desired, aliases) {
+var options = [];
+if (prop.type === 'select' && prop.select) options = prop.select.options || [];
+if (prop.type === 'status' && prop.status) options = prop.status.options || [];
+if (prop.type === 'multi_select' && prop.multi_select) options = prop.multi_select.options || [];
+var wanted = [desired].concat(aliases || []);
+for (var i = 0; i < wanted.length; i++) {
+var exact = options.filter(function (option) { return normalize(option.name) === normalize(wanted[i]);})[0];
+if (exact) return exact.name;
+}
+for (var j = 0; j < wanted.length; j++) {
+var contains = options.filter(function (option) {
+return normalize(option.name).indexOf(normalize(wanted[j]))!== -1 ||
+normalize(wanted[j]).indexOf(normalize(option.name))!== -1;
+})[0];
+if (contains) return contains.name;
+}
+return prop.type === 'status'? '': desired;
+}
+function setProperty(properties, prop, value, options) {
+options = options || {};
+if (!prop || value === '' || value === null || value === undefined) return Promise.resolve(true);
+if (prop.type === 'title') {
+properties[prop.name] = { title: chunkText(value)};
+return Promise.resolve(true);
+}
+if (prop.type === 'rich_text') {
+properties[prop.name] = { rich_text: chunkText(value)};
+return Promise.resolve(true);
+}
+if (prop.type === 'url') {
+properties[prop.name] = { url: value};
+return Promise.resolve(true);
+}
+if (prop.type === 'date') {
+properties[prop.name] = { date: { start: value}};
+return Promise.resolve(true);
+}
+if (prop.type === 'number') {
+var number = Number(String(value).replace(/[^0-9.-]/g, ''));
+if (!isFinite(number)) return Promise.resolve(false);
+properties[prop.name] = { number: number};
+return Promise.resolve(true);
+}
+if (prop.type === 'checkbox') {
+properties[prop.name] = { checkbox:!!value};
+return Promise.resolve(true);
+}
+if (prop.type === 'select' || prop.type === 'status') {
+var option = selectOptionName(prop, value, options.aliases);
+if (!option) return Promise.resolve(false);
+properties[prop.name] = prop.type === 'select'? { select: { name: option}}: { status: { name: option}};
+return Promise.resolve(true);
+}
+if (prop.type === 'multi_select') {
+var multiOption = selectOptionName(prop, value, options.aliases);
+if (!multiOption) return Promise.resolve(false);
+properties[prop.name] = { multi_select: [{ name: multiOption}]};
+return Promise.resolve(true);
+}
+if (prop.type === 'files') {
+properties[prop.name] = {
+files: [{ type: 'external', name: '앨범 표지', external: { url: value}}]
+};
+return Promise.resolve(true);
+}
+if (prop.type === 'relation') {
+return findRelationPage(prop, value,!!options.createRelation).then(function (pageId) {
+if (!pageId) return false;
+properties[prop.name] = { relation: [{ id: pageId}]};
+return true;
+});
+}
+return Promise.resolve(false);
+}
+function richTextBlock(text, link) {
+var item = { type: 'text', text: { content: text}};
+if (link) item.text.link = { url: link};
+return [item];
+}
+function buildChildren(info) {
+var children = [];
+if (info.isCover) {
+var originalBits = [];
+if (info.originalArtist) originalBits.push(info.originalArtist);
+originalBits.push(info.title);
+var originalText = originalBits.join(' - ');
+var details = [];
+if (info.album) details.push(info.album);
+if (info.releaseDate) details.push(info.releaseDate);
+if (details.length) originalText += ' (' + details.join(', ') + ')';
+children.push({
+object: 'block',
+type: 'toggle',
+toggle: {
+rich_text: richTextBlock('원곡'),
+children: [{
+object: 'block',
+type: 'paragraph',
+paragraph: { rich_text: richTextBlock(originalText)}
+}]
+}
+});
+}
+if (info.artwork) {
+children.push({
+object: 'block',
+type: 'image',
+image: { type: 'external', external: { url: info.artwork}}
+});
+}
+children.push({
+object: 'block',
+type: 'embed',
+embed: { url: info.youtubeUrl}
+});
+if (info.lyricsUrl) {
+children.push({
+object: 'block',
+type: 'paragraph',
+paragraph: { rich_text: richTextBlock('가사', info.lyricsUrl)}
+});
+}
+return children;
+}
+function checkDefaultTemplate(force) {
+if (!force && templateCheckedFor === config.dataSourceId) return Promise.resolve(hasDefaultTemplate);
+return notion('/data_sources/' + encodeURIComponent(config.dataSourceId) + '/templates?page_size=100')
+.then(function (data) {
+hasDefaultTemplate = (data.templates || []).some(function (template) { return template.is_default;});
+templateCheckedFor = config.dataSourceId;
+return hasDefaultTemplate;
+})
+.catch(function () {
+hasDefaultTemplate = false;
+templateCheckedFor = config.dataSourceId;
+return false;
+});
+}
+function waitForTemplate(pageId) {
+var lastCount = -1;
+var stable = 0;
+var attempts = 0;
+function check() {
+attempts++;
+return notion('/blocks/' + encodeURIComponent(pageId) + '/children?page_size=100')
+.then(function (data) {
+var count = (data.results || []).length;
+if (count === lastCount) stable++;
+else { stable = 0; lastCount = count;}
+if ((attempts >= 3 && stable >= 1) || attempts >= 8) return null;
+return sleep(650).then(check);
+})
+.catch(function () { return null;});
+}
+return sleep(900).then(check);
+}
+function findDuplicate(info) {
+var filters = [];
+if (mapping.title) {
+filters.push({
+property: mapping.title.name,
+title: { equals: info.title}
+});
+}
+if (mapping.youtube) {
+var filter = { property: mapping.youtube.name};
+filter[mapping.youtube.type === 'url'? 'url': 'rich_text'] = { equals: info.youtubeUrl};
+filters.push(filter);
+}
+if (!filters.length) return Promise.resolve(null);
+var body = { page_size: 20};
+body.filter = filters.length === 1? filters[0]: { or: filters};
+return notion('/data_sources/' + encodeURIComponent(config.dataSourceId) + '/query', {
+method: 'POST',
+body: body
+}).then(function (data) {
+var pages = (data.results || []).filter(function (item) { return item.object === 'page';});
+return pages.filter(function (page) {
+var youtubeValue = mapping.youtube? propertyPlain(page, mapping.youtube): '';
+if (youtubeValue && videoId(youtubeValue) === videoId(info.youtubeUrl)) return true;
+if (normalize(pageTitle(page))!== normalize(info.title)) return false;
+if (!mapping.artist) return true;
+var artistValue = propertyPlain(page, mapping.artist);
+if (!artistValue) return true;
+return artistVariants(artistValue).some(function (variant) {
+return artistVariants(info.singer).some(function (target) { return normalize(variant) === normalize(target);});
+}) || normalize(artistValue).indexOf(normalize(info.singer))!== -1;
+})[0] || null;
+}).catch(function () { return null;});
+}
+function openDialog(title, description, notionUrl) {
+dt.textContent = title || '노래 등록';
+ds.textContent = description || '';
+openNotionEl.href = notionUrl || '#';
+openNotionEl.hidden =!notionUrl;
+scrim.classList.add('open');
+document.getElementById('close').focus();
+}
+function closeDialog() {
+scrim.classList.remove('open');
+linkEl.focus();
+}
+
+function registerWithMatch(pending, match) {
+var parsed = pending.parsed;
+var title = displayTitleFor(parsed, match);
+var originalArtist = displayArtistFor(parsed, match, pending.isCover);
+var singer = pending.isCover? parsed.channel: originalArtist;
+var album = cleanAlbumName(match);
+var releaseDate = releaseDateFor(match);
+var artwork = artworkFor(match);
+var titleOptions = unique([title, match && match.trackName].concat(
+parsed.candidates.map(function (candidate) { return candidate.title;})
+).filter(Boolean).flatMap(titleVariants));
+var artistOptions = unique([originalArtist, match && match.artistName].concat(
+parsed.candidates.map(function (candidate) { return candidate.artist;})
+).filter(Boolean));
+setBusy(true, '찾는 중');
+setMsg('노래방 번호와 가사를 찾고 있어요.', false);
+return Promise.all([
+findKaraoke(titleOptions, artistOptions, releaseDate? releaseDate.slice(0, 4): '', parsed.rawTitle),
+findLyricsLink(titleOptions, artistOptions),
+ensureSchema(true),
+checkDefaultTemplate(true)
+]).then(function (found) {
+var karaoke = found[0];
+var lyricsUrl = found[1];
+var karaokeRow = [karaoke.rowTj, karaoke.rowKy].filter(function (row) {
+return row && row._score >= 82;
+}).sort(function (a, b) { return b._score - a._score; })[0];
+if (karaokeRow) {
+if (!match || (hasHangul(karaokeRow.title) && !hasHangul(title))) {
+title = cleanSongTitle(karaokeRow.title);
+}
+if (!match && karaokeRow.singer) {
+originalArtist = cleanArtist(karaokeRow.singer);
+singer = pending.isCover ? parsed.channel : originalArtist;
+}
+}
+var info = {
+title: title,
+originalArtist: originalArtist,
+singer: singer,
+album: album,
+releaseDate: releaseDate,
+artwork: artwork,
+karaoke: karaoke,
+lyricsUrl: lyricsUrl,
+youtubeUrl: pending.youtubeUrl,
+isCover: pending.isCover
+};
+return findDuplicate(info).then(function (duplicate) {
+if (duplicate) {
+setMsg('', false);
+openDialog(title, '이미 등록돼 있어요.', duplicate.url);
+pendingChoice = null;
+linkEl.value = '';
+coverEl.checked = false;
+return loadRecent();
+}
+var missing = [];
+if (!releaseDate) missing.push('발매일');
+if (!artwork) missing.push('앨범 표지');
+if (!karaoke.tj &&!karaoke.ky) missing.push('노래방 번호');
+if (!lyricsUrl) missing.push('가사 링크');
+if (pending.isCover && !originalArtist) missing.push('원곡 가수');
+if (hasJapanese(title) && !hasHangul(title)) missing.push('한국어 제목');
+var properties = {};
+var tasks = [];
+var usedProps = {};
+function add(prop, value, label, options) {
+if (prop && usedProps[prop.name]) return;
+if (prop) usedProps[prop.name] = true;
+tasks.push(setProperty(properties, prop, value, options).then(function (ok) {
+if (!ok && label && missing.indexOf(label) === -1) missing.push(label);
+}));
+}
+add(mapping.title, title, '제목');
+add(mapping.artist, singer, '가수', { createRelation: true});
+add(mapping.release, releaseDate, null);
+if (mapping.tj || mapping.ky) {
+add(mapping.tj, karaoke.tj || (mapping.tj && mapping.tj.type!== 'number'? 'x': ''), null);
+add(mapping.ky, karaoke.ky || (mapping.ky && mapping.ky.type!== 'number'? 'x': ''), null);
+} else {
+add(mapping.karaoke, karaokeText(karaoke), null);
+}
+var seventeen = isSeventeenRelated(originalArtist, parsed.channel);
+if (mapping.album) {
+if (mapping.album.type!== 'relation' || seventeen) {
+add(mapping.album, album, null, { createRelation: mapping.album.type === 'relation' ? 'contains' : false });
+}
+}
+if (mapping.profile && seventeen) {
+var profileName =!pending.isCover && originalArtist? originalArtist:
+(isSeventeenRelated(parsed.channel, '')? parsed.channel: '세븐틴');
+add(mapping.profile, profileName, null, { createRelation: mapping.profile.type === 'relation' ? 'contains' : false });
+}
+if (mapping.coverSong) {
+if (mapping.coverSong.type === 'checkbox') add(mapping.coverSong, pending.isCover, null);
+else if (mapping.coverSong.type === 'select' || mapping.coverSong.type === 'status') {
+add(mapping.coverSong, pending.isCover ? '커버곡' : '원곡', null, {
+aliases: pending.isCover ? ['커버', 'cover'] : ['원곡', 'original']
+});
+} else if (pending.isCover) add(mapping.coverSong, '커버곡', null, { aliases: ['커버', 'cover'] });
+} else if (pending.isCover && mapping.status) {
+add(mapping.status, '커버곡', null, { aliases: ['커버', 'cover']});
+}
+add(mapping.youtube, pending.youtubeUrl, null);
+add(mapping.lyrics, lyricsUrl, null);
+add(mapping.image, artwork, null);
+return Promise.all(tasks).then(function () {
+setBusy(true, '등록 중');
+setMsg('노션에 등록하고 있어요.', false);
+var children = buildChildren(info);
+var body = {
+parent: { type: 'data_source_id', data_source_id: config.dataSourceId},
+properties: properties
+};
+if (artwork) body.cover = { type: 'external', external: { url: artwork}};
+var createPromise;
+if (hasDefaultTemplate) {
+body.template = { type: 'default', timezone: 'Asia/Seoul'};
+createPromise = notion('/pages', { method: 'POST', body: body}).then(function (page) {
+return waitForTemplate(page.id).then(function () {
+return notion('/blocks/' + encodeURIComponent(page.id) + '/children', {
+method: 'PATCH',
+body: { children: children, position: { type: 'start'}}
+}).then(function () {
+var patch = { properties: properties, icon: null};
+if (artwork) patch.cover = { type: 'external', external: { url: artwork}};
+return notion('/pages/' + encodeURIComponent(page.id), {
+method: 'PATCH',
+body: patch
+}).catch(function () { return page;});
+}).then(function () { return page;}, function (err) {
+page._bodyError = err;
+return page;
+});
+});
+});
+} else {
+body.children = children;
+createPromise = notion('/pages', { method: 'POST', body: body});
+}
+return createPromise.then(function (page) {
+var description = page._bodyError
+? '노션에 등록됐지만 본문을 넣지 못했어요.'
+: '노션에 등록됐어요.';
+if (missing.length) description += ' 못 찾은 것: ' + missing.join(', ') + '.';
+setMsg('', false);
+openDialog(title, description, page.url);
+linkEl.value = '';
+coverEl.checked = false;
+pendingChoice = null;
+return loadRecent();
+});
+});
+});
+}).catch(function (err) {
+setMsg(notionErrorMessage(err), true);
+if (err && (err.status === 401 || err.status === 403 || err.status === 404)) showSetup(true);
+}).then(function () {
+setBusy(false);
+});
+}
+function renderChoices(pending, choices) {
+pendingChoice = pending;
+listEl.innerHTML = '';
+var head = document.createElement('div');
+head.className = 'choice-head';
+head.textContent = '찾은 곡 중 맞는 걸 눌러주세요';
+listEl.appendChild(head);
+choices.forEach(function (choice) {
+var button = document.createElement('button');
+button.type = 'button';
+button.className = 'choice';
+if (choice.artworkUrl100) {
+var img = document.createElement('img');
+img.className = 'thumb';
+img.src = choice.artworkUrl100;
+img.alt = '';
+button.appendChild(img);
+}
+var main = document.createElement('span');
+main.className = 'item-main';
+var title = document.createElement('span');
+title.className = 't';
+title.textContent = choice.trackName || '제목 없음';
+main.appendChild(title);
+var sub = document.createElement('span');
+sub.className = 's';
+sub.textContent = [choice.artistName, cleanAlbumName(choice), releaseDateFor(choice)].filter(Boolean).join(' · ');
+main.appendChild(sub);
+button.appendChild(main);
+button.addEventListener('click', function () {
+if (busy) return;
+registerWithMatch(pending, choice);
+});
+listEl.appendChild(button);
+});
+var rawButton = document.createElement('button');
+rawButton.type = 'button';
+rawButton.className = 'choice';
+var rawMain = document.createElement('span');
+rawMain.className = 'item-main';
+var rawTitle = document.createElement('span');
+rawTitle.className = 't';
+rawTitle.textContent = '영상 제목 그대로 등록';
+rawMain.appendChild(rawTitle);
+var rawSub = document.createElement('span');
+rawSub.className = 's';
+rawSub.textContent = pending.parsed.rawTitle;
+rawMain.appendChild(rawSub);
+rawButton.appendChild(rawMain);
+rawButton.addEventListener('click', function () {
+if (busy) return;
+registerWithMatch(pending, null);
+});
+listEl.appendChild(rawButton);
+var cancel = document.createElement('button');
+cancel.type = 'button';
+cancel.className = 'secondary';
+cancel.textContent = '취소';
+cancel.addEventListener('click', function () {
+pendingChoice = null;
+setMsg('', false);
+loadRecent();
+});
+listEl.appendChild(cancel);
+setMsg('', false);
+}
+
+gearEl.addEventListener('click', function () {
+showSetup(setupEl.hidden);
+});
+setupCloseEl.addEventListener('click', function () { showSetup(false);});
+disconnectEl.addEventListener('click', function () {
+clearConfig();
+tokenEl.value = '';
+dbChoicesEl.innerHTML = '';
+updatePanelHead();
+showSetup(true);
+renderEmpty();
+setMsg('연결을 해제했어요.', false);
+});
+tokenForm.addEventListener('submit', function (event) {
+event.preventDefault();
+if (busy) return;
+var token = tokenEl.value.trim() || config.token;
+if (!token) {
+setMsg('API 토큰을 붙여넣어주세요.', true);
+tokenEl.focus();
+return;
+}
+connectWithToken(token);
+});
+document.getElementById('close').addEventListener('click', closeDialog);
+scrim.addEventListener('click', function (event) {
+if (event.target === scrim) closeDialog();
+});
+document.addEventListener('keydown', function (event) {
+if (event.key === 'Escape' && scrim.classList.contains('open')) closeDialog();
+});
+
+bar.addEventListener('submit', function (event) {
+event.preventDefault();
+if (busy) return;
+var url = linkEl.value.trim();
+var isCover = coverEl.checked;
+pendingChoice = null;
+setMsg('', false);
+if (!isConfigured()) {
+showSetup(true);
+setMsg('먼저 노션을 연결해주세요.', true);
+tokenEl.focus();
+return;
+}
+if (!url) {
+bar.classList.add('error');
+setMsg('링크를 넣어주세요', true);
+linkEl.focus();
+return;
+}
+var id = videoId(url);
+if (!id) {
+bar.classList.add('error');
+setMsg('유튜브 링크가 아니에요', true);
+linkEl.focus();
+return;
+}
+var youtubeUrl = 'https://www.youtube.com/watch?v=' + encodeURIComponent(id);
+setBusy(true, '찾는 중');
+setMsg('영상과 곡 정보를 찾고 있어요.', false);
+fetchJson('https://www.youtube.com/oembed?url=' + encodeURIComponent(youtubeUrl) + '&format=json', { timeout: 15000})
+.then(function (data) {
+var parsed = parseVideo({
+title: data && data.title? data.title: '',
+channel: data && data.author_name? data.author_name: ''
+}, isCover);
+var pending = { youtubeUrl: youtubeUrl, isCover: isCover, parsed: parsed};
+return findItunesMatch(parsed).then(function (found) {
+if (found.choices.length) {
+setBusy(false);
+renderChoices(pending, found.choices);
+return null;
+}
+return registerWithMatch(pending, found.match);
+});
+})
+.catch(function (err) {
+setMsg(err && err.status === 404? '영상을 찾을 수 없어요. 링크를 확인해주세요.': notionErrorMessage(err), true);
+})
+.then(function () {
+if (!pendingChoice) setBusy(false);
+});
+});
+
+updatePanelHead();
+renderEmpty();
+if (isConfigured()) {
+showSetup(false);
+loadRecent();
+} else {
+showSetup(true);
+}
+</script>
+</body>
+</html>
