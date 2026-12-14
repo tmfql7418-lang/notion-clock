@@ -437,7 +437,8 @@ return String(text || '')
 .replace(/[^0-9a-z가-힣ぁ-んァ-ヶ一-龯]/g, '');
 }
 function hasHangul(text) { return /[가-힣]/.test(String(text || ''));}
-function hasJapanese(text) { return /[ぁ-んァ-ヶ]/.test(String(text || ''));}
+function hasJapanese(text) { return /[ぁ-んァ-ヶ一-龯々]/.test(String(text || ''));}
+function hasKana(text) { return /[ぁ-んァ-ヶ]/.test(String(text || ''));}
 function plainRichText(parts) {
 if (!Array.isArray(parts)) return '';
 return parts.map(function (part) { return part.plain_text || (part.text && part.text.content) || '';}).join('');
@@ -561,7 +562,9 @@ coverSong: find(['커버곡', '커버 여부', 'cover'], ['checkbox', 'select', 
 status: find(['상태', '구분', '종류', 'type'], ['select', 'status', 'multi_select']),
 youtube: find(['유튜브', 'youtube', '영상링크', '링크', 'url'], ['url', 'rich_text'], ['가사', 'lyrics']),
 lyrics: find(['가사', 'lyrics'], ['url', 'rich_text']),
-image: find(['앨범표지', '표지', '이미지', '사진', 'artwork', 'coverimage'], ['files'])
+country: find(['국가', 'country', '나라', '국적'], ['select', 'multi_select', 'rich_text', 'relation', 'status']),
+image: find(['앨범표지', '표지', '이미지', '사진', 'artwork', 'coverimage'], ['files']) ||
+props.filter(function (prop) { return prop.type === 'files'; })[0] || null
 };
 }
 function ensureSchema(force) {
@@ -1046,13 +1049,13 @@ return 'x';
 
 function findLyricsLink(titleOptions, artistOptions) {
 var attempts = [];
+titleOptions.slice(0, 3).forEach(function (title) {
 artistOptions.slice(0, 2).forEach(function (artist) {
-titleOptions.slice(0, 2).forEach(function (title) {
 attempts.push({ artist: artist, title: title});
 });
 });
 var chain = Promise.resolve(null);
-attempts.slice(0, 3).forEach(function (attempt) {
+attempts.slice(0, 4).forEach(function (attempt) {
 chain = chain.then(function (found) {
 if (found) return found;
 var params = new URLSearchParams({
@@ -1064,7 +1067,9 @@ headers: { 'Lrclib-Client': 'Song Register Widget 1.0'},
 timeout: 15000
 }).then(function (data) {
 if (!Array.isArray(data)) return null;
-var scored = data.map(function (item) {
+var scored = data.filter(function (item) {
+return item && (item.plainLyrics || item.syncedLyrics);
+}).map(function (item) {
 item._score = titleMatchScore(item.trackName, attempt.title) + artistMatchScore(item.artistName, attempt.artist);
 return item;
 }).sort(function (a, b) { return b._score - a._score;});
@@ -1073,15 +1078,166 @@ return scored[0] && scored[0]._score >= 82? scored[0]: null;
 });
 });
 return chain.then(function (found) {
-return found && found.id? 'https://lrclib.net/api/get/' + encodeURIComponent(found.id): '';
+if (!found) return '';
+var query = cleanSpaces((found.artistName || '') + ' ' +
+splitSubtitle(found.trackName || '').main);
+return 'https://genius.com/search?q=' + encodeURIComponent(query);
 });
 }
 
+function splitSubtitle(title) {
+var value = cleanSpaces(title || '');
+var paren = value.match(/^(.+?)\s*[（(]([A-Za-z][^）)]*)[）)]$/);
+if (paren && hasJapanese(paren[1]) && !hasHangul(paren[1])) {
+return { main: cleanSpaces(paren[1]), subtitle: cleanSpaces(paren[2]) };
+}
+var parts = value.split(/\s[-–—]\s/);
+if (parts.length >= 2 && hasJapanese(parts[0]) && !hasHangul(parts[0])) {
+return { main: cleanSpaces(parts[0]), subtitle: cleanSpaces(parts.slice(1).join(' - ')) };
+}
+return { main: value, subtitle: '' };
+}
+function cjkRuns(text) {
+return String(text || '').match(/[ぁ-んァ-ヶ一-龯々ー]+/g) || [];
+}
+function extractJapaneseTitle(parsed, match) {
+if (match && match.trackName) {
+var main = splitSubtitle(cleanSongTitle(match.trackName)).main;
+if (hasJapanese(main) && !hasHangul(main)) {
+if (hasKana(main)) return main;
+var mainRuns = cjkRuns(main);
+if (mainRuns.length) return mainRuns.join('');
+}
+}
+var artistRuns = {};
+[parsed.channel, match && match.artistName].concat(
+parsed.candidates.map(function (candidate) { return candidate.artist; })
+).forEach(function (name) {
+cjkRuns(name).forEach(function (run) { artistRuns[normalize(run)] = true; });
+});
+var pools = parsed.candidates.map(function (candidate) { return candidate.title; });
+pools.push(parsed.rawTitle);
+for (var i = 0; i < pools.length; i++) {
+var runs = cjkRuns(pools[i]).filter(function (run) { return !artistRuns[normalize(run)]; });
+if (!runs.length) continue;
+if (match && match.trackName) {
+var inMatch = runs.filter(function (run) { return match.trackName.indexOf(run) !== -1; })[0];
+if (inMatch) return inMatch;
+}
+return runs.sort(function (a, b) { return b.length - a.length; })[0];
+}
+return '';
+}
+function englishSubtitleFor(parsed, match) {
+var sources = [match && match.trackName, match && match.collectionName];
+for (var i = 0; i < sources.length; i++) {
+var subtitle = splitSubtitle(cleanSongTitle(sources[i] || '')).subtitle;
+if (subtitle && /[A-Za-z]/.test(subtitle) && !/^(single|ep|feat\.?|ft\.?)/i.test(subtitle)) return subtitle;
+}
+return '';
+}
+function validKoreanTranslation(text) {
+var value = cleanSpaces(text || '').replace(/[.。]+$/, '');
+if (!hasHangul(value) || value.length > 60) return '';
+if (/mymemory|warning|quota/i.test(value)) return '';
+return value;
+}
+function translateToKorean(text, source) {
+if (!text) return Promise.resolve('');
+var google = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=' + source +
+'&tl=ko&dt=t&q=' + encodeURIComponent(text);
+return fetchJson(google, { timeout: 8000 }).then(function (data) {
+var translated = '';
+if (Array.isArray(data) && Array.isArray(data[0])) {
+translated = data[0].map(function (part) { return part && part[0] ? part[0] : ''; }).join('');
+}
+return validKoreanTranslation(translated);
+}).catch(function () { return ''; }).then(function (translated) {
+if (translated) return translated;
+var memory = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(text) +
+'&langpair=' + source + '%7Cko';
+return fetchJson(memory, { timeout: 8000 }).then(function (data) {
+if (!data || String(data.responseStatus) !== '200') return '';
+return validKoreanTranslation(data.responseData && data.responseData.translatedText);
+}).catch(function () { return ''; });
+});
+}
+function resolveDisplayTitle(parsed, match) {
+var base = displayTitleFor(parsed, match);
+if (hasHangul(base)) return Promise.resolve(base);
+var japanese = extractJapaneseTitle(parsed, match);
+if (!japanese) return Promise.resolve(base);
+return translateToKorean(japanese, 'ja').then(function (korean) {
+if (korean) return korean + '(' + japanese + ')';
+var subtitle = englishSubtitleFor(parsed, match);
+if (!subtitle) return japanese;
+return translateToKorean(subtitle, 'en').then(function (fromEnglish) {
+return fromEnglish ? fromEnglish + '(' + japanese + ')' : japanese;
+});
+});
+}
+var COUNTRY_NAMES = {
+JP: ['Japan', '일본'], KR: ['Korea', '한국', '대한민국'],
+US: ['USA', '미국', 'America', 'United States'], GB: ['UK', '영국', 'United Kingdom', 'England'],
+CN: ['China', '중국'], TW: ['Taiwan', '대만'], HK: ['Hong Kong', '홍콩'],
+TH: ['Thailand', '태국'], VN: ['Vietnam', '베트남'], ID: ['Indonesia', '인도네시아'],
+PH: ['Philippines', '필리핀'], IN: ['India', '인도'], CA: ['Canada', '캐나다'],
+AU: ['Australia', '호주'], DE: ['Germany', '독일'], FR: ['France', '프랑스'],
+ES: ['Spain', '스페인'], IT: ['Italy', '이탈리아'], SE: ['Sweden', '스웨덴'],
+NO: ['Norway', '노르웨이'], DK: ['Denmark', '덴마크'], NL: ['Netherlands', '네덜란드'],
+BR: ['Brazil', '브라질'], MX: ['Mexico', '멕시코'], RU: ['Russia', '러시아'],
+UA: ['Ukraine', '우크라이나'], IE: ['Ireland', '아일랜드'], NZ: ['New Zealand', '뉴질랜드']
+};
+function countryValue(code) {
+var names = COUNTRY_NAMES[code];
+if (!names) return null;
+return { name: names[0], aliases: names.slice(1).concat([code]) };
+}
+function determineCountry(parsed, match, originalArtist) {
+var genre = String((match && match.primaryGenreName) || '');
+var genreCountry = {
+'J-Pop': 'JP', 'Anime': 'JP', 'K-Pop': 'KR', 'Mandopop': 'CN', 'C-Pop': 'CN',
+'Cantopop': 'HK', 'Thai Pop': 'TH', 'Vietnamese Pop': 'VN', 'Indo Pop': 'ID'
+}[genre];
+if (genreCountry) return Promise.resolve(countryValue(genreCountry));
+var names = [originalArtist, match && match.artistName, parsed.channel].filter(Boolean);
+if (names.some(function (name) { return /yoasobi|요아소비/i.test(name); })) {
+return Promise.resolve(countryValue('JP'));
+}
+if (isSeventeenRelated(originalArtist, parsed.channel) ||
+names.some(function (name) {
+return artistVariants(name).some(function (variant) {
+return ARTIST_ALIASES.some(function (pair) {
+return normalize(variant) === normalize(pair[0]) || normalize(variant) === normalize(pair[1]);
+});
+});
+})) return Promise.resolve(countryValue('KR'));
+var originalText = [originalArtist, match && match.artistName, match && match.trackName].filter(Boolean).join(' ');
+if (hasKana(originalText)) return Promise.resolve(countryValue('JP'));
+if (hasHangul(originalArtist)) return Promise.resolve(countryValue('KR'));
+if (hasJapanese(originalText) && match && match._country === 'JP') {
+return Promise.resolve(countryValue('JP'));
+}
+var artist = (match && match.artistName) || originalArtist || parsed.channel;
+var fallback = match && match._country ? countryValue(match._country) : null;
+if (!artist) return Promise.resolve(fallback);
+var query = 'https://musicbrainz.org/ws/2/artist/?query=' +
+encodeURIComponent('artist:"' + artist + '"') + '&fmt=json&limit=5';
+return fetchJson(query, { timeout: 10000, headers: { 'Accept': 'application/json' } })
+.then(function (data) {
+var found = ((data && data.artists) || []).filter(function (item) {
+return item.country && COUNTRY_NAMES[item.country] && Number(item.score) >= 85 &&
+artistMatchScore(item.name, artist) >= 28;
+})[0];
+return found ? countryValue(found.country) : fallback;
+}).catch(function () { return fallback; });
+}
 function displayTitleFor(parsed, match) {
 var candidates = parsed.candidates;
 var queryCandidate = match && match._queryCandidate;
-if (queryCandidate && queryCandidate.score >= 68 && titleMatchScore(queryCandidate.title, match.trackName) >= 38) {
-return queryCandidate.title;
+if (queryCandidate && queryCandidate.score >= 68 && titleMatchScore(queryCandidate.title, match.trackName) >= 38 &&
+!(hasJapanese(queryCandidate.title) && !hasKana(queryCandidate.title) && /[A-Za-z]{3,}/.test(queryCandidate.title))) {
+return splitSubtitle(queryCandidate.title).main;
 }
 if (queryCandidate && hasHangul(queryCandidate.title) && queryCandidate.score >= 68 && !hasJapanese(match.trackName)) {
 return queryCandidate.title;
@@ -1094,16 +1250,15 @@ var japaneseCandidate = candidates.filter(function (candidate) {
 return hasJapanese(candidate.title) && candidate.score >= 68 &&
 (!match || !candidate.artist || artistMatchScore(candidate.artist, match.artistName) >= 28);
 })[0];
-var matchTitle = match? cleanSongTitle(match.trackName): '';
-if (koreanCandidate && japaneseCandidate && normalize(koreanCandidate.title)!== normalize(japaneseCandidate.title)) {
-return cleanSpaces(koreanCandidate.title.replace(/[（(][^）)]*[）)]/g, '')) + '(' + cleanSpaces(japaneseCandidate.title.replace(/[（(][^）)]*[）)]/g, '')) + ')';
-}
-if (koreanCandidate && hasJapanese(matchTitle)) {
-return cleanSpaces(koreanCandidate.title.replace(/[（(][^）)]*[）)]/g, '')) + '(' + matchTitle + ')';
+var matchTitle = match ? splitSubtitle(cleanSongTitle(match.trackName)).main : '';
+var japaneseTitle = extractJapaneseTitle(parsed, match);
+if (koreanCandidate && japaneseTitle && normalize(koreanCandidate.title) !== normalize(japaneseTitle)) {
+return cleanSpaces(koreanCandidate.title.replace(/[（(][^）)]*[）)]/g, '')) + '(' + japaneseTitle + ')';
 }
 if (koreanCandidate && (!matchTitle ||!hasHangul(matchTitle))) return koreanCandidate.title;
 if (matchTitle) return matchTitle.replace(/\s*[（(](?:feat\.?|ft\.?|with)[^）)]*[）)]\s*$/i, '');
-return candidates[0]? candidates[0].title: cleanSongTitle(parsed.rawTitle);
+if (japaneseTitle) return japaneseTitle;
+return candidates[0] ? splitSubtitle(candidates[0].title).main : cleanSongTitle(parsed.rawTitle);
 }
 function displayArtistFor(parsed, match, isCover) {
 var matchArtist = match? cleanArtist(match.artistName): '';
@@ -1131,7 +1286,7 @@ var album = cleanSpaces(match.collectionName)
 .replace(/\s*-\s*(Single|EP)$/i, '')
 .replace(/^SEVENTEEN\s+\d+(?:st|nd|rd|th)\s+Mini Album\s*[‘']([^’']+)[’']$/i, '$1')
 .replace(/^SEVENTEEN\s+BEST ALBUM\s*[‘']([^’']+)[’']$/i, '$1');
-return album;
+return splitSubtitle(album).main;
 }
 function releaseDateFor(match) {
 if (!match ||!match.releaseDate) return '';
@@ -1328,13 +1483,6 @@ paragraph: { rich_text: richTextBlock(originalText)}
 }
 });
 }
-if (info.artwork) {
-children.push({
-object: 'block',
-type: 'image',
-image: { type: 'external', external: { url: info.artwork}}
-});
-}
 children.push({
 object: 'block',
 type: 'embed',
@@ -1430,19 +1578,31 @@ linkEl.focus();
 
 function registerWithMatch(pending, match) {
 var parsed = pending.parsed;
-var title = displayTitleFor(parsed, match);
 var originalArtist = displayArtistFor(parsed, match, pending.isCover);
-var singer = pending.isCover? parsed.channel: originalArtist;
+var singer = pending.isCover ? parsed.channel : originalArtist;
 var album = cleanAlbumName(match);
 var releaseDate = releaseDateFor(match);
 var artwork = artworkFor(match);
-var titleOptions = unique([title, match && match.trackName].concat(
-parsed.candidates.map(function (candidate) { return candidate.title;})
+var japaneseTitle = extractJapaneseTitle(parsed, match);
+setBusy(true, '찾는 중');
+setMsg('제목과 국가를 확인하고 있어요.', false);
+return Promise.all([
+resolveDisplayTitle(parsed, match),
+determineCountry(parsed, match, originalArtist)
+]).then(function (resolved) {
+var title = resolved[0];
+var country = resolved[1];
+var titleOptions = unique([
+match && splitSubtitle(cleanSongTitle(match.trackName)).main,
+japaneseTitle,
+title,
+match && match.trackName
+].concat(
+parsed.candidates.map(function (candidate) { return candidate.title; })
 ).filter(Boolean).flatMap(titleVariants));
 var artistOptions = unique([originalArtist, match && match.artistName].concat(
-parsed.candidates.map(function (candidate) { return candidate.artist;})
+parsed.candidates.map(function (candidate) { return candidate.artist; })
 ).filter(Boolean));
-setBusy(true, '찾는 중');
 setMsg('노래방 번호와 가사를 찾고 있어요.', false);
 return Promise.all([
 findKaraoke(titleOptions, artistOptions, releaseDate? releaseDate.slice(0, 4): '', parsed.rawTitle),
@@ -1457,7 +1617,10 @@ return row && row._score >= 82;
 }).sort(function (a, b) { return b._score - a._score; })[0];
 if (karaokeRow) {
 if (!match || (hasHangul(karaokeRow.title) && !hasHangul(title))) {
-title = cleanSongTitle(karaokeRow.title);
+var karaokeTitle = cleanSongTitle(karaokeRow.title);
+title = japaneseTitle && hasHangul(karaokeTitle) && karaokeTitle.indexOf(japaneseTitle) === -1
+? karaokeTitle + '(' + japaneseTitle + ')'
+: karaokeTitle;
 }
 if (!match && karaokeRow.singer) {
 originalArtist = cleanArtist(karaokeRow.singer);
@@ -1498,12 +1661,19 @@ var usedProps = {};
 function add(prop, value, label, options) {
 if (prop && usedProps[prop.name]) return;
 if (prop) usedProps[prop.name] = true;
+else if (label && missing.indexOf(label) === -1) missing.push(label);
 tasks.push(setProperty(properties, prop, value, options).then(function (ok) {
 if (!ok && label && missing.indexOf(label) === -1) missing.push(label);
 }));
 }
 add(mapping.title, title, '제목');
-add(mapping.artist, singer, '가수', { createRelation: true});
+add(mapping.artist, singer, '가수', { createRelation: true });
+if (country) {
+add(mapping.country, country.name, '국가', { aliases: country.aliases, createRelation: true });
+} else {
+if (missing.indexOf('국가') === -1) missing.push('국가');
+add(mapping.country, '', null);
+}
 add(mapping.release, releaseDate, null);
 if (mapping.tj || mapping.ky) {
 add(mapping.tj, karaoke.tj || (mapping.tj && mapping.tj.type!== 'number'? 'x': ''), null);
@@ -1583,6 +1753,7 @@ return;
 });
 });
 });
+});
 }).catch(function (err) {
 setMsg(notionErrorMessage(err), true);
 if (err && (err.status === 401 || err.status === 403 || err.status === 404)) showSetup(true);
@@ -1617,7 +1788,7 @@ var main = document.createElement('span');
 main.className = 'item-main';
 var title = document.createElement('span');
 title.className = 't';
-title.textContent = choice.trackName || '제목 없음';
+title.textContent = splitSubtitle(choice.trackName || '제목 없음').main;
 main.appendChild(title);
 var sub = document.createElement('span');
 sub.className = 's';
