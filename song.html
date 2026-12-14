@@ -209,6 +209,7 @@ object-fit: cover;
 border-radius: 4px;
 background: #efede7;
 }
+.thumb.wide { width: 57px;}
 
 /* 등록 뒤 뜨는 창 */
 .scrim {
@@ -270,7 +271,7 @@ text-decoration: none;
 <input type="checkbox" id="cover" aria-label="커버곡" />
 <span class="tip">커버곡</span>
 </label>
-<input class="link" id="link" type="url" inputmode="url" placeholder="유튜브 링크" aria-label="유튜브 링크" />
+<input class="link" id="link" type="text" inputmode="search" enterkeyhint="search" placeholder="유튜브 링크 또는 곡 제목" aria-label="유튜브 링크 또는 곡 제목" />
 <button class="submit" id="submit" type="submit">등록</button>
 </form>
 <div class="msg" id="msg" role="status" aria-live="polite"></div>
@@ -338,6 +339,7 @@ var setupCloseEl = document.getElementById('setupClose');
 var setupMsgEl = document.getElementById('setupMsg');
 var choiceScrim = document.getElementById('choiceScrim');
 var choiceListEl = document.getElementById('choiceList');
+var choiceTitleEl = document.getElementById('choiceTitle');
 var choiceCancelEl = document.getElementById('choiceCancel');
 var scrim = document.getElementById('scrim');
 var dt = document.getElementById('dt');
@@ -416,7 +418,13 @@ function setBusy(next, label) {
 busy = next;
 submitEl.disabled = next;
 connectEl.disabled = next;
-submitEl.textContent = next? (label || '…'): '등록';
+if (next) submitEl.textContent = label || '…';
+else updateSubmitLabel();
+}
+function updateSubmitLabel() {
+if (busy) return;
+var value = linkEl.value.trim();
+submitEl.textContent = value && !videoId(value) ? '검색' : '등록';
 }
 function sleep(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms);});}
 function cleanSpaces(text) { return String(text || '').replace(/\s+/g, ' ').trim();}
@@ -616,7 +624,7 @@ saveConfig();
 tokenEl.value = '';
 dbChoicesEl.innerHTML = '';
 showSetup(false);
-setMsg(storageOk? '연결됐어요. 링크를 넣고 등록을 눌러주세요.': '연결됐어요. 이 창에서만 연결이 유지돼요.', false);
+setMsg(storageOk? '연결됐어요. 링크나 곡 제목을 넣고 눌러주세요.': '연결됐어요. 이 창에서만 연결이 유지돼요.', false);
 return;
 }
 function renderDataSourceChoices(items, token) {
@@ -1293,6 +1301,26 @@ if (!match ||!match.releaseDate) return '';
 var date = String(match.releaseDate).slice(0, 10);
 return /^\d{4}-\d{2}-\d{2}$/.test(date) && date!== '1970-01-01'? date: '';
 }
+function resolveCoverImage(youtubeUrl) {
+var id = videoId(youtubeUrl);
+if (!id) return Promise.resolve('');
+var maxres = 'https://i.ytimg.com/vi/' + id + '/maxresdefault.jpg';
+var mq = 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg';
+return new Promise(function (resolve) {
+var img = new Image();
+var done = false;
+var timer = setTimeout(function () { finish(mq); }, 4000);
+function finish(url) {
+if (done) return;
+done = true;
+clearTimeout(timer);
+resolve(url);
+}
+img.onload = function () { finish(img.naturalWidth >= 640 ? maxres : mq); };
+img.onerror = function () { finish(mq); };
+img.src = maxres;
+});
+}
 function artworkFor(match) {
 if (!match ||!match.artworkUrl100) return '';
 return match.artworkUrl100.replace('100x100bb', '600x600bb');
@@ -1608,10 +1636,12 @@ return Promise.all([
 findKaraoke(titleOptions, artistOptions, releaseDate? releaseDate.slice(0, 4): '', parsed.rawTitle),
 findLyricsLink(titleOptions, artistOptions),
 ensureSchema(true),
-checkDefaultTemplate(true)
+checkDefaultTemplate(true),
+resolveCoverImage(pending.youtubeUrl)
 ]).then(function (found) {
 var karaoke = found[0];
 var lyricsUrl = found[1];
+var coverUrl = found[4];
 var karaokeRow = [karaoke.rowTj, karaoke.rowKy].filter(function (row) {
 return row && row._score >= 82;
 }).sort(function (a, b) { return b._score - a._score; })[0];
@@ -1713,7 +1743,7 @@ var body = {
 parent: { type: 'data_source_id', data_source_id: config.dataSourceId},
 properties: properties
 };
-if (artwork) body.cover = { type: 'external', external: { url: artwork}};
+if (coverUrl) body.cover = { type: 'external', external: { url: coverUrl}};
 var createPromise;
 if (hasDefaultTemplate) {
 body.template = { type: 'default', timezone: 'Asia/Seoul'};
@@ -1724,7 +1754,7 @@ method: 'PATCH',
 body: { children: children, position: { type: 'start'}}
 }).then(function () {
 var patch = { properties: properties, icon: null};
-if (artwork) patch.cover = { type: 'external', external: { url: artwork}};
+if (coverUrl) patch.cover = { type: 'external', external: { url: coverUrl}};
 return notion('/pages/' + encodeURIComponent(page.id), {
 method: 'PATCH',
 body: patch
@@ -1772,6 +1802,7 @@ linkEl.focus();
 }
 function renderChoices(pending, choices) {
 pendingChoice = pending;
+choiceTitleEl.textContent = '찾은 곡 중 맞는 걸 눌러주세요';
 choiceListEl.innerHTML = '';
 choices.forEach(function (choice) {
 var button = document.createElement('button');
@@ -1863,10 +1894,136 @@ else if (choiceScrim.classList.contains('open')) cancelChoices();
 else if (setupScrim.classList.contains('open')) showSetup(false);
 });
 
+function formatDuration(seconds) {
+var total = Math.round(Number(seconds) || 0);
+if (!total) return '';
+var minutes = Math.floor(total / 60);
+var rest = total % 60;
+return minutes + ':' + (rest < 10 ? '0' : '') + rest;
+}
+function invidiousSearch(base, query) {
+return fetchJson(base + '/api/v1/search?q=' + encodeURIComponent(query) + '&type=video&region=KR&hl=ko', { timeout: 12000 })
+.then(function (data) {
+if (!Array.isArray(data)) throw new Error('bad search response');
+var seen = {};
+var videos = data.filter(function (item) {
+if (!item || item.type !== 'video' || !/^[A-Za-z0-9_-]{11}$/.test(item.videoId || '')) return false;
+if (seen[item.videoId]) return false;
+seen[item.videoId] = true;
+return true;
+});
+var songs = videos.filter(function (item) { return Number(item.lengthSeconds) >= 60; });
+var picked = (songs.length ? songs : videos).slice(0, 8);
+if (!picked.length) throw new Error('no search results');
+return picked;
+});
+}
+function searchYouTube(query) {
+var bases = ['https://yt.chocolatemoo53.com'];
+var stage = 0;
+function attempt(index) {
+if (index < bases.length) {
+return invidiousSearch(bases[index], query).catch(function () { return attempt(index + 1); });
+}
+stage++;
+if (stage === 1) {
+return fetchJson('https://api.invidious.io/instances.json?sort_by=users', { timeout: 10000 })
+.then(function (list) {
+(list || []).forEach(function (entry) {
+var info = entry && entry[1];
+if (info && info.type === 'https' && info.api && info.cors && info.uri && bases.indexOf(info.uri) === -1) {
+bases.push(info.uri);
+}
+});
+})
+.catch(function () {})
+.then(function () {
+['https://inv.nadeko.net', 'https://invidious.nerdvpn.de', 'https://invidious.tiekoetter.com'].forEach(function (base) {
+if (bases.indexOf(base) === -1) bases.push(base);
+});
+return attempt(index);
+});
+}
+return Promise.reject(new Error('검색 결과가 없어요. 제목을 바꿔보거나 유튜브 링크를 넣어주세요.'));
+}
+return attempt(0);
+}
+function renderVideoChoices(videos, isCover) {
+pendingChoice = { videoSearch: true };
+choiceTitleEl.textContent = '찾은 영상 중 맞는 걸 눌러주세요';
+choiceListEl.innerHTML = '';
+videos.forEach(function (video) {
+var button = document.createElement('button');
+button.type = 'button';
+button.className = 'choice';
+var img = document.createElement('img');
+img.className = 'thumb wide';
+img.src = 'https://i.ytimg.com/vi/' + video.videoId + '/mqdefault.jpg';
+img.alt = '';
+button.appendChild(img);
+var main = document.createElement('span');
+main.className = 'item-main';
+var title = document.createElement('span');
+title.className = 't';
+title.textContent = video.title || '제목 없음';
+main.appendChild(title);
+var sub = document.createElement('span');
+sub.className = 's';
+sub.textContent = [video.author, formatDuration(video.lengthSeconds)].filter(Boolean).join(' · ');
+main.appendChild(sub);
+button.appendChild(main);
+button.addEventListener('click', function () {
+if (busy) return;
+closeChoices();
+pendingChoice = null;
+registerFromVideoId(video.videoId, isCover, video.title || '', video.author || '');
+});
+choiceListEl.appendChild(button);
+});
+setMsg('', false);
+choiceScrim.classList.add('open');
+}
+function registerFromVideoId(id, isCover, fallbackTitle, fallbackChannel) {
+var youtubeUrl = 'https://www.youtube.com/watch?v=' + encodeURIComponent(id);
+setBusy(true, '찾는 중');
+setMsg('영상과 곡 정보를 찾고 있어요.', false);
+function proceed(video) {
+var parsed = parseVideo(video, isCover);
+var pending = { youtubeUrl: youtubeUrl, isCover: isCover, parsed: parsed };
+return findItunesMatch(parsed).then(function (found) {
+if (found.choices.length) {
+setBusy(false);
+renderChoices(pending, found.choices);
+return null;
+}
+return registerWithMatch(pending, found.match);
+});
+}
+return fetchJson('https://www.youtube.com/oembed?url=' + encodeURIComponent(youtubeUrl) + '&format=json', { timeout: 15000 })
+.then(function (data) {
+return proceed({
+title: data && data.title ? data.title : fallbackTitle,
+channel: data && data.author_name ? data.author_name : fallbackChannel
+});
+})
+.catch(function (err) {
+if (fallbackTitle) return proceed({ title: fallbackTitle, channel: fallbackChannel });
+setMsg(err && err.status === 404 ? '영상을 찾을 수 없어요. 링크를 확인해주세요.' : notionErrorMessage(err), true);
+return null;
+})
+.then(function () {
+if (!pendingChoice) setBusy(false);
+});
+}
+
+linkEl.addEventListener('input', function () {
+bar.classList.remove('error');
+updateSubmitLabel();
+});
 bar.addEventListener('submit', function (event) {
 event.preventDefault();
 if (busy) return;
-var url = linkEl.value.trim();
+var value = linkEl.value.trim();
 var isCover = coverEl.checked;
 pendingChoice = null;
 setMsg('', false);
@@ -1876,43 +2033,35 @@ setMsg('먼저 노션을 연결해주세요.', true);
 tokenEl.focus();
 return;
 }
-if (!url) {
+if (!value) {
 bar.classList.add('error');
-setMsg('링크를 넣어주세요', true);
+setMsg('링크나 곡 제목을 넣어주세요', true);
 linkEl.focus();
 return;
 }
-var id = videoId(url);
-if (!id) {
+var id = videoId(value);
+if (id) {
+registerFromVideoId(id, isCover, '', '');
+return;
+}
+if (/youtube\.com|youtu\.be/i.test(value)) {
 bar.classList.add('error');
 setMsg('유튜브 링크가 아니에요', true);
 linkEl.focus();
 return;
 }
-var youtubeUrl = 'https://www.youtube.com/watch?v=' + encodeURIComponent(id);
-setBusy(true, '찾는 중');
-setMsg('영상과 곡 정보를 찾고 있어요.', false);
-fetchJson('https://www.youtube.com/oembed?url=' + encodeURIComponent(youtubeUrl) + '&format=json', { timeout: 15000})
-.then(function (data) {
-var parsed = parseVideo({
-title: data && data.title? data.title: '',
-channel: data && data.author_name? data.author_name: ''
-}, isCover);
-var pending = { youtubeUrl: youtubeUrl, isCover: isCover, parsed: parsed};
-return findItunesMatch(parsed).then(function (found) {
-if (found.choices.length) {
+setBusy(true, '검색 중');
+setMsg('유튜브에서 찾고 있어요.', false);
+var query = value;
+if (isCover && !/cover|커버/i.test(query)) query += ' 커버';
+searchYouTube(query).then(function (videos) {
 setBusy(false);
-renderChoices(pending, found.choices);
-return null;
-}
-return registerWithMatch(pending, found.match);
-});
-})
-.catch(function (err) {
-setMsg(err && err.status === 404? '영상을 찾을 수 없어요. 링크를 확인해주세요.': notionErrorMessage(err), true);
-})
-.then(function () {
-if (!pendingChoice) setBusy(false);
+renderVideoChoices(videos, isCover);
+}).catch(function (err) {
+setBusy(false);
+bar.classList.add('error');
+setMsg(err && err.message ? err.message : '검색이 안 돼요. 유튜브 링크를 넣어주세요.', true);
+linkEl.focus();
 });
 });
 
