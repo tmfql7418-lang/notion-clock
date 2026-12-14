@@ -469,7 +469,7 @@ method: options.method || 'GET',
 headers: options.headers || {}
 };
 if (controller) init.signal = controller.signal;
-if (options.body!== undefined) init.body = typeof options.body === 'string'? options.body: JSON.stringify(options.body);
+if (options.body!== undefined) init.body = typeof options.body === 'string' || (window.FormData && options.body instanceof FormData)? options.body: JSON.stringify(options.body);
 return fetch(url, init).then(function (response) {
 if (timer) clearTimeout(timer);
 return response.text().then(function (text) {
@@ -498,7 +498,7 @@ var headers = {
 'Authorization': 'Bearer ' + token,
 'Notion-Version': NOTION_VERSION
 };
-if (options.body!== undefined) headers['Content-Type'] = 'application/json';
+if (options.body!== undefined &&!(window.FormData && options.body instanceof FormData)) headers['Content-Type'] = 'application/json';
 return fetchJson('https://api.notion.com/v1' + path, {
 method: options.method || 'GET',
 headers: headers,
@@ -1325,6 +1325,97 @@ function artworkFor(match) {
 if (!match ||!match.artworkUrl100) return '';
 return match.artworkUrl100.replace('100x100bb', '600x600bb');
 }
+function imageExtension(url) {
+var match = String(url || '').split(/[?#]/)[0].match(/\.(jpe?g|png|gif|webp)$/i);
+if (!match) return 'jpg';
+return match[1].toLowerCase() === 'jpeg'? 'jpg': match[1].toLowerCase();
+}
+function imageFileName(base, url) {
+var name = cleanSpaces(String(base || '사진').replace(/[\\/:*?"<>|]/g, ' ')).slice(0, 80).trim() || '사진';
+return name + '.' + imageExtension(url);
+}
+function contentTypeForExtension(ext) {
+return { jpg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp'}[ext] || 'image/jpeg';
+}
+function extensionForContentType(type) {
+var cleanType = String(type || '').split(';')[0].trim().toLowerCase();
+return { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/webp': 'webp'}[cleanType] || '';
+}
+function waitForFileUpload(id, timeoutMs) {
+var deadline = Date.now() + timeoutMs;
+function check() {
+return notion('/file_uploads/' + encodeURIComponent(id)).then(function (data) {
+if (data && data.status === 'uploaded') return id;
+if (!data || data.status === 'failed' || data.status === 'expired') throw new Error('사진 업로드에 실패했어요.');
+if (Date.now() >= deadline) throw new Error('사진 업로드가 너무 오래 걸려요.');
+return sleep(1500).then(check);
+});
+}
+return check();
+}
+function fetchImageBlob(url) {
+var controller = window.AbortController? new AbortController(): null;
+var timer = controller? setTimeout(function () { controller.abort();}, 20000): null;
+return fetch(url, controller? { signal: controller.signal}: {}).then(function (response) {
+if (!response.ok) throw new Error('사진을 가져오지 못했어요.');
+return response.blob();
+}).then(function (blob) {
+if (timer) clearTimeout(timer);
+if (!blob ||!blob.size || blob.size > 20 * 1024 * 1024) throw new Error('사진을 가져오지 못했어요.');
+if (blob.type && blob.type.indexOf('image/')!== 0) throw new Error('사진을 가져오지 못했어요.');
+return blob;
+}).catch(function (err) {
+if (timer) clearTimeout(timer);
+throw err;
+});
+}
+function uploadImageDirect(url, filename) {
+return fetchImageBlob(url).then(function (blob) {
+var ext = extensionForContentType(blob.type);
+var name = ext? filename.replace(/\.[^.]+$/, '.' + ext): filename;
+var contentType = contentTypeForExtension(ext || imageExtension(name));
+return notion('/file_uploads', {
+method: 'POST',
+body: { mode: 'single_part', filename: name, content_type: contentType}
+}).then(function (created) {
+if (!created ||!created.id) throw new Error('사진 업로드에 실패했어요.');
+var form = new FormData();
+form.append('file', blob, name);
+return notion('/file_uploads/' + encodeURIComponent(created.id) + '/send', {
+method: 'POST',
+body: form
+}).then(function (sent) {
+if (sent && sent.status === 'uploaded') return { id: created.id, name: name};
+return waitForFileUpload(created.id, 15000).then(function (id) {
+return { id: id, name: name};
+});
+});
+});
+});
+}
+function uploadImageFromUrl(url, filename) {
+return notion('/file_uploads', {
+method: 'POST',
+body: { mode: 'external_url', filename: filename, external_url: url}
+}).then(function (created) {
+if (!created ||!created.id || created.status === 'failed' || created.status === 'expired') {
+throw new Error('사진 업로드에 실패했어요.');
+}
+if (created.status === 'uploaded') return { id: created.id, name: filename};
+return waitForFileUpload(created.id, 45000).then(function (id) {
+return { id: id, name: filename};
+});
+});
+}
+function uploadImageToNotion(url, baseName) {
+if (!url) return Promise.resolve(null);
+var filename = imageFileName(baseName, url);
+return uploadImageDirect(url, filename).catch(function () {
+return uploadImageFromUrl(url, filename);
+}).catch(function () {
+return null;
+});
+}
 function isSeventeenRelated(artist, channel) {
 return [artist, channel].some(function (name) {
 return artistVariants(name).some(function (variant) {
@@ -1468,9 +1559,15 @@ properties[prop.name] = { multi_select: [{ name: multiOption}]};
 return Promise.resolve(true);
 }
 if (prop.type === 'files') {
+if (value && typeof value === 'object' && value.uploadId) {
+properties[prop.name] = {
+files: [{ type: 'file_upload', name: value.name || '앨범 표지', file_upload: { id: value.uploadId}}]
+};
+} else {
 properties[prop.name] = {
 files: [{ type: 'external', name: '앨범 표지', external: { url: value}}]
 };
+}
 return Promise.resolve(true);
 }
 if (prop.type === 'relation') {
@@ -1696,6 +1793,21 @@ tasks.push(setProperty(properties, prop, value, options).then(function (ok) {
 if (!ok && label && missing.indexOf(label) === -1) missing.push(label);
 }));
 }
+setBusy(true, '올리는 중');
+setMsg('사진을 노션 파일로 올리고 있어요.', false);
+var coverUpload = null;
+var uploadTask = Promise.all([
+mapping.image && artwork? uploadImageToNotion(artwork, title + ' 앨범 표지'): Promise.resolve(null),
+coverUrl? uploadImageToNotion(coverUrl, title + ' 커버'): Promise.resolve(null)
+]).then(function (uploaded) {
+var artworkUpload = uploaded[0];
+coverUpload = uploaded[1];
+if (artwork && mapping.image &&!artworkUpload) missing.push('앨범 표지 파일 업로드');
+if (coverUrl &&!coverUpload) missing.push('커버 파일 업로드');
+if (mapping.image) usedProps[mapping.image.name] = true;
+return setProperty(properties, mapping.image,
+artworkUpload? { uploadId: artworkUpload.id, name: artworkUpload.name}: artwork, null);
+});
 add(mapping.title, title, '제목');
 add(mapping.artist, singer, '가수', { createRelation: true });
 if (country) {
@@ -1734,8 +1846,7 @@ add(mapping.status, '커버곡', null, { aliases: ['커버', 'cover']});
 }
 add(mapping.youtube, pending.youtubeUrl, null);
 add(mapping.lyrics, lyricsUrl, null);
-add(mapping.image, artwork, null);
-return Promise.all(tasks).then(function () {
+return Promise.all(tasks.concat([uploadTask])).then(function () {
 setBusy(true, '등록 중');
 setMsg('노션에 등록하고 있어요.', false);
 var children = buildChildren(info);
@@ -1743,7 +1854,10 @@ var body = {
 parent: { type: 'data_source_id', data_source_id: config.dataSourceId},
 properties: properties
 };
-if (coverUrl) body.cover = { type: 'external', external: { url: coverUrl}};
+var coverObject = coverUpload
+? { type: 'file_upload', file_upload: { id: coverUpload.id}}
+: (coverUrl? { type: 'external', external: { url: coverUrl}}: null);
+if (coverObject) body.cover = coverObject;
 var createPromise;
 if (hasDefaultTemplate) {
 body.template = { type: 'default', timezone: 'Asia/Seoul'};
@@ -1754,7 +1868,7 @@ method: 'PATCH',
 body: { children: children, position: { type: 'start'}}
 }).then(function () {
 var patch = { properties: properties, icon: null};
-if (coverUrl) patch.cover = { type: 'external', external: { url: coverUrl}};
+if (coverObject) patch.cover = coverObject;
 return notion('/pages/' + encodeURIComponent(page.id), {
 method: 'PATCH',
 body: patch
@@ -1773,7 +1887,7 @@ return createPromise.then(function (page) {
 var description = page._bodyError
 ? '노션에 등록됐지만 본문을 넣지 못했어요.'
 : '노션에 등록됐어요.';
-if (missing.length) description += ' 못 찾은 것: ' + missing.join(', ') + '.';
+if (missing.length) description += ' 확인이 필요한 것: ' + missing.join(', ') + '.';
 setMsg('', false);
 openDialog(title, description, page.url);
 linkEl.value = '';
