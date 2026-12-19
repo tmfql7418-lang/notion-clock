@@ -2368,6 +2368,11 @@ PV.purge = function(ctx,t,o){
 
 /* ================= v2: 글자/오브젝트 전용 · 배경 생성 · 조절칸 모드 · 움직임 ================= */
 function _hx(h){ h=h.replace('#',''); return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)]; }
+function eqBars(ctx, vals, y0, color, alpha){
+  ctx.save(); ctx.globalAlpha=alpha; ctx.fillStyle=color;
+  for(var i=0;i<vals.length;i++){ var h=vals[i]*140; ctx.fillRect(120+i*22, y0-h, 14, h); }
+  ctx.restore();
+}
 var _palD=null;
 function palData(){ if(!_palD) _palD = base('pal').getContext('2d').getImageData(0,0,PW,PH); return _palD; }
 var _artD=null;
@@ -2690,8 +2695,8 @@ PV.genGradient = function(ctx,t,o){
 };
 PV.genGrid = function(ctx,t){
   paint(ctx,'pal'); if(t<=0) return;
-  ctx.save(); ctx.globalAlpha=t; ctx.fillStyle='#F4F8FF'; ctx.fillRect(0,0,PW,PH);
-  ctx.globalAlpha=t*0.95; ctx.strokeStyle='#3E57C9'; ctx.lineWidth=2;
+  ctx.save(); ctx.globalAlpha=t; ctx.fillStyle='#FFFFFF'; ctx.fillRect(0,0,PW,PH);
+  ctx.globalAlpha=t*0.95; ctx.strokeStyle='#3E57C9'; ctx.lineWidth=2.5;
   for(var x=0;x<PW;x+=40){ ctx.beginPath(); ctx.moveTo(x+0.5,0); ctx.lineTo(x+0.5,PH); ctx.stroke(); }
   for(var y=0;y<PH;y+=40){ ctx.beginPath(); ctx.moveTo(0,y+0.5); ctx.lineTo(PW,y+0.5); ctx.stroke(); }
   ctx.restore();
@@ -2732,7 +2737,7 @@ PV.turbNoise = function(ctx,t,o){
   var warp=(o==='turb')?2.2:0;
   for(var y=0;y<PH;y++) for(var x=0;x<PW;x++){
     var wx=x, wy=y;
-    if(warp){ wx += (U.fbm(x*0.006+3, y*0.006)-0.5)*warp*120; wy += (U.fbm(x*0.006, y*0.006+7)-0.5)*warp*120; }
+    if(warp){ wx += Math.sin(y*0.018 + Math.sin(x*0.011)*2.2)*warp*46; wy += Math.cos(x*0.016 + Math.sin(y*0.012)*2.0)*warp*46; }
     var v=U.fbm(wx*sc, wy*sc), c=clamp((v-0.22)*2.4,0,1);
     var col = o==='turb' ? [lerp(20,255,c), lerp(30,235,c), lerp(90,200,c)] : [lerp(10,250,c), lerp(14,235,c), lerp(30,220,c)];
     var i=(y*PW+x)*4;
@@ -2775,11 +2780,17 @@ PV.genBeam = function(ctx,t){
 };
 PV.genRadio = function(ctx,t){
   paint(ctx,'pal'); if(t<=0) return;
-  ctx.save(); ctx.globalAlpha=t; ctx.fillStyle='#E4EEFF'; ctx.fillRect(0,0,PW,PH); ctx.restore();
-  ctx.save(); ctx.globalAlpha=t; ctx.strokeStyle='#3E57C9'; ctx.lineWidth=4;
-  var phase = t*2;
-  for(var i=1;i<=5;i++){ var r=((phase*90 + i*52)%280)+14; if(r<8) continue; ctx.globalAlpha=t*(1-r/300); ctx.beginPath(); ctx.arc(110,180,r, -0.7, 0.7); ctx.stroke(); }
-  ctx.restore(); ctx.save(); ctx.globalAlpha=t; ctx.fillStyle='#3E57C9'; ctx.beginPath(); ctx.arc(110,180,12,0,7); ctx.fill(); ctx.restore();
+  ctx.save(); ctx.globalAlpha=t; ctx.fillStyle='#FFFFFF'; ctx.fillRect(0,0,PW,PH); ctx.restore();
+  ctx.save(); ctx.translate(110,180);
+  for(var i=1;i<=6;i++){
+    var rr = ((i-1)*44 + t*44) % 264 + 16;
+    ctx.globalAlpha = t*clamp(1 - rr/300, 0.08, 1);
+    ctx.strokeStyle='#3E57C9'; ctx.lineWidth=5; ctx.beginPath(); ctx.arc(0,0,rr, -0.75, 0.75); ctx.stroke();
+    ctx.strokeStyle='#7EA0F5'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(0,0,rr*0.62, Math.PI-0.55, Math.PI+0.55); ctx.stroke();
+  }
+  ctx.restore();
+  ctx.save(); ctx.globalAlpha=t; ctx.fillStyle='#3E57C9'; ctx.beginPath(); ctx.arc(110,180,13,0,7); ctx.fill();
+  ctx.strokeStyle='#3E57C9'; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(110,180); ctx.lineTo(110,110); ctx.stroke(); ctx.restore();
 };
 PV.genAudioSpec = function(ctx,t){
   paint(ctx,'pal'); if(t<=0) return;
@@ -2828,8 +2839,8 @@ PV.genThreads = function(ctx,t){
 };
 PV.genCircle = function(ctx,t,o){
   paint(ctx,'pal'); if(t<=0) return;
-  ctx.save(); ctx.globalAlpha=t; ctx.fillStyle='#DCE8FF'; ctx.fillRect(0,0,PW,PH);
-  ctx.lineWidth=7; ctx.strokeStyle='#3E57C9'; ctx.fillStyle='rgba(91,116,232,0.34)';
+  ctx.save(); ctx.globalAlpha=t; ctx.fillStyle='#D8E6FF'; ctx.fillRect(0,0,PW,PH);
+  ctx.lineWidth=7; ctx.strokeStyle='#3E57C9'; ctx.fillStyle='rgba(91,116,232,0.42)';
   ctx.beginPath();
   if(o==='ell') ctx.ellipse(CX,CY, 190*t, 108*t, 0, 0, 7); else ctx.arc(CX,CY, 132*t, 0, 7);
   if(t>0.15) ctx.fill(); ctx.stroke(); ctx.restore();
@@ -3228,6 +3239,25 @@ PV.bwMix = function(ctx,t,o){
     d[i]=lerp(src[i], l, t); d[i+1]=lerp(src[i+1], l, t); d[i+2]=lerp(src[i+2], l, t);
   }
   ctx.putImageData(id,0,0);
+};
+
+PV.audioPitch = function(ctx,t,o){
+  bg(ctx);
+  ctx.save(); ctx.lineWidth=5; ctx.strokeStyle='#3E57C9';
+  if(o==='back'){
+    ctx.globalAlpha=Math.max(0.08, 1-t); ctx.beginPath();
+    for(var x=70;x<=560;x+=3){ var u=(x-70)/490, fade=Math.exp(-u*2.6); var y=180 - Math.sin(u*Math.PI*10)*90*fade; if(x===70) ctx.moveTo(x,y); else ctx.lineTo(x,y); }
+    ctx.stroke();
+    ctx.globalAlpha=Math.max(0.08, t); ctx.beginPath();
+    for(var x2=70;x2<=560;x2+=3){ var u2=(x2-70)/490, fade2=Math.exp(-(1-u2)*2.6); var y2=180 - Math.sin(u2*Math.PI*10)*90*fade2; if(x2===70) ctx.moveTo(x2,y2); else ctx.lineTo(x2,y2); }
+    ctx.stroke();
+    txt(ctx, 'Backwards · 뒤에서부터 거꾸로 재생', CX, 316, 20, '#6B7694', 700);
+  } else {
+    ctx.beginPath();
+    for(var x3=70;x3<=560;x3+=3){ var u3=(x3-70)/490; var sx3=u3*(1/(lerp(1,1.9,t))); var y3=180 - Math.sin(sx3*Math.PI*10)*90; if(x3===70) ctx.moveTo(x3,y3); else ctx.lineTo(x3,y3); }
+    ctx.stroke(); txt(ctx, '파형을 늘이고 줄여 음높이 변경', CX, 316, 20, '#6B7694', 700);
+  }
+  ctx.restore();
 };
 
 })();
