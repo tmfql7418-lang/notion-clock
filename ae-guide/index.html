@@ -3698,7 +3698,7 @@ PV.anaglyph = function(ctx,t){
   var ri=r.getContext('2d').getImageData(0,0,PW,PH).data, li=l.getContext('2d').getImageData(0,0,PW,PH).data;
   var id=ctx.getImageData(0,0,PW,PH), d=id.data;
   for(var i=0;i<d.length;i+=4){
-    d[i]=li[i]; d[i+1]=ri[i+1]; d[i+2]=ri[i+2];
+    d[i]=li[i]; d[i+1]=ri[i+1]; d[i+2]=ri[i+2]; d[i+3]=255;
   }
   ctx.putImageData(id,0,0);
   // 안경 렌즈 표시
@@ -4284,12 +4284,12 @@ PV.keyGreen = function(ctx,t,o){
       var soft = clamp((g - Math.max(r,b)*1.15)/60, 0, 1);
       var k = clamp(t*(0.6+0.4*(big?1:soft))*1.15, 0, 1);
       var ck = checkerAlpha(x,y,18);
-      d[i]=lerp(r,ck,t); d[i+1]=lerp(g,ck,t); d[i+2]=lerp(b,ck+4,t);
+      d[i]=lerp(r,ck,t); d[i+1]=lerp(g,ck,t); d[i+2]=lerp(b,ck+4,t); d[i+3]=255;
     } else {
       // 전경은 그대로 (초록 번짐만 살짝 줄임)
       var spill = clamp(t*0.6, 0, 1);
       var ng = Math.min(g, Math.max(r,b)+30);
-      d[i]=r; d[i+1]=lerp(g, ng, spill); d[i+2]=b;
+      d[i]=r; d[i+1]=lerp(g, ng, spill); d[i+2]=b; d[i+3]=255;
     }
   }
   ctx.putImageData(id,0,0);
@@ -4324,8 +4324,9 @@ PV.keyLuma = function(ctx,t,o){
       var ck=checkerAlpha(x,y,18);
       d[i]=lerp(src[i],ck,t); d[i+1]=lerp(src[i+1],ck,t); d[i+2]=lerp(src[i+2],ck+4,t);
     } else {
-      d[i]=lerp(src[i],src[i],t); d[i+1]=src[i+1]; d[i+2]=src[i+2];
+      d[i]=src[i]; d[i+1]=src[i+1]; d[i+2]=src[i+2];
     }
+    d[i+3]=255;
   }
   ctx.putImageData(id,0,0);
 };
@@ -4340,6 +4341,7 @@ PV.extract = function(ctx,t,o){
       var ck=checkerAlpha(x,y,18);
       d[i]=ck; d[i+1]=ck; d[i+2]=ck+4;
     } else { d[i]=src[i]; d[i+1]=src[i+1]; d[i+2]=src[i+2]; }
+    d[i+3]=255;
   }
   ctx.putImageData(id,0,0);
 };
@@ -4360,8 +4362,9 @@ PV.spill = function(ctx,t,o){
         d[i]=lerp(r, Math.min(r,b), a);
         d[i+1]=lerp(g, Math.max(r,b)*0.82, a);
         d[i+2]=lerp(b, Math.min(r,b), a);
-      }
+      } else { d[i]=r; d[i+1]=g; d[i+2]=b; }
     }
+    d[i+3]=255;
   }
   ctx.putImageData(id,0,0);
   if(t<=0) txt(ctx, '색 번짐 — 테두리에 남은 초록', CX, 344, 17, '#2E5A38', 700);
