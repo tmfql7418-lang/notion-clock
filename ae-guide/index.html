@@ -4114,8 +4114,17 @@ function neonArt(){
   for(var i=0;i<cols.length;i++){ x.beginPath(); x.arc(x0+dw/2+i*(dw+gap), 236, dw/2, 0, 7); x.fillStyle=cols[i]; x.fill(); }
   return c;
 }
-var _neon=null, _neonData=null;
+var _neon=null, _neonData=null, _neonFg=null;
 function neonCanvas(){ if(!_neon) _neon=neonArt(); return _neon; }
+function neonFgCanvas(){
+  if(_neonFg) return _neonFg;
+  var c=U.makeCanvas(), x=c.getContext('2d');
+  x.textAlign='center'; x.textBaseline='middle'; x.font='800 80px '+FF;
+  x.fillStyle='#FFFFFF'; x.fillText('Palette', CX, 164);
+  var cols=['#FF6B8A','#FFB43A','#37E0B0','#5BB8FF','#B58CFF'], dw=16, gap=17, tw=cols.length*dw+(cols.length-1)*gap, x0=CX-tw/2;
+  for(var i=0;i<cols.length;i++){ x.beginPath(); x.arc(x0+dw/2+i*(dw+gap), 236, dw/2, 0, 7); x.fillStyle=cols[i]; x.fill(); }
+  _neonFg=c; return c;
+}
 function neonData(){ if(!_neonData) _neonData = neonCanvas().getContext('2d').getImageData(0,0,PW,PH); return _neonData; }
 var _neonD=null;
 function neonDark(thr){
@@ -4153,8 +4162,8 @@ PV.glow = function(ctx,t,o){
   }
   var g1=U.makeCanvas(), gc=g1.getContext('2d'); gc.filter='blur('+radius.toFixed(1)+'px) saturate(1.7) brightness(1.3)'; gc.drawImage(src,0,0); gc.filter='none';
   ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=clamp(strength,0,1.3); ctx.drawImage(g1,0,0); ctx.globalAlpha=clamp(strength*0.7,0,1); ctx.drawImage(g1,0,0); ctx.restore();
-  // 원본 네온 글씨 위에 살짝
-  ctx.save(); ctx.globalAlpha=0.92; ctx.drawImage(neonCanvas(),0,0); ctx.restore();
+  // 원본 네온 글씨 위에 살짝(투명 판이라 빛을 가리지 않음)
+  ctx.save(); ctx.globalAlpha=0.9; ctx.drawImage(neonFgCanvas(),0,0); ctx.restore();
   if(mode!=='all') txt(ctx, mode==='radius'?'Glow Radius 반경':(mode==='intensity'?'Glow Intensity 강도':'Glow Threshold 임계값'), CX, 344, 17, '#C7D4FA', 700);
 };
 PV.outerGlow = function(ctx,t,o){
@@ -4166,20 +4175,22 @@ PV.outerGlow = function(ctx,t,o){
   for(var k=0;k<3;k++) tc.drawImage(neonCanvas(),0,0);
   tc.restore();
   ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=Math.min(1, 0.45+t); ctx.drawImage(tmp,0,0); ctx.restore();
-  ctx.drawImage(neonCanvas(),0,0);
+  ctx.save(); ctx.globalAlpha=0.95; ctx.drawImage(neonFgCanvas(),0,0); ctx.restore();
 };
 PV.innerGlow = function(ctx,t,o){
   var col=(o&&o.c)||'#FFD24C';
   ctx.fillStyle='#12172A'; ctx.fillRect(0,0,PW,PH);
   ctx.drawImage(neonCanvas(),0,0);
   if(t<=0) return;
-  var tmp=U.makeCanvas(), tc=tmp.getContext('2d'); tc.drawImage(neonCanvas(),0,0);
-  tc.globalCompositeOperation='source-atop'; tc.globalAlpha=t*0.95;
-  // 안쪽 가장자리에서 빛남 : blur된 원본을 안쪽에 합성
-  var g=tc.createRadialGradient(CX,164,10,CX,164,230); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(0.5,'rgba(0,0,0,0)'); g.addColorStop(1,col);
-  tc.fillStyle=g; tc.fillRect(0,0,PW,PH);
-  tc.globalCompositeOperation='source-over'; tc.globalAlpha=1;
-  ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.drawImage(tmp,0,0); ctx.restore();
+  // 글씨 안쪽 가장자리에서 번지는 빛 : 번진 원본을 글씨 모양 안쪽으로 자른 뒤 색을 입힌다
+  var tmp=U.makeCanvas(), tc=tmp.getContext('2d');
+  tc.filter='blur('+(6+14*t).toFixed(1)+'px)'; tc.drawImage(neonCanvas(),0,0); tc.filter='none';
+  tc.globalCompositeOperation='destination-in'; tc.drawImage(neonFgCanvas(),0,0);
+  var colc=U.makeCanvas(), cc2=colc.getContext('2d'); cc2.drawImage(tmp,0,0);
+  cc2.globalCompositeOperation='source-in'; cc2.fillStyle=col; cc2.fillRect(0,0,PW,PH);
+  ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=clamp(t,0,1);
+  ctx.drawImage(colc,0,0); ctx.drawImage(colc,0,0); ctx.restore();
+  ctx.save(); ctx.globalAlpha=0.6; ctx.drawImage(neonFgCanvas(),0,0); ctx.restore();
 };
 PV.innerGlow = PV.innerGlow;
 
@@ -4509,7 +4520,7 @@ PV.panel.glow = function(ctx,P,m,mo){
   ctx.globalAlpha=clamp(inten*0.55,0,1); ctx.drawImage(g1,0,0);
   ctx.globalAlpha=clamp(inten*0.6,0,1); ctx.drawImage(g2,0,0);
   ctx.restore();
-  ctx.save(); ctx.globalAlpha=0.94; ctx.drawImage(neonCanvas(),0,0); ctx.restore();
+  ctx.save(); ctx.globalAlpha=0.92; ctx.drawImage(neonFgCanvas(),0,0); ctx.restore();
   _ptxt(ctx, 'Glow · Threshold '+thr+' · Radius '+radius+'px · Intensity '+(P.intensity/100*2.2).toFixed(1), '#C7D4FA');
 };
 
