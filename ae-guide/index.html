@@ -1721,7 +1721,7 @@ PV.simOutput = function(ctx,t,o){
 PV.guides = function(ctx,t,o){
   bg(ctx); paint(ctx,'pal',0.55);
   ctx.save(); ctx.strokeStyle='#FF3B8A'; ctx.lineWidth=2;
-  if(o==='grid'){ for(var x=0;x<PW;x+=64){ ctx.beginPath(); ctx.moveTo(x+0.5,0); ctx.lineTo(x+0.5,PH); ctx.stroke(); } for(var y=0;y<PH;y+=64){ ctx.beginPath(); ctx.moveTo(0,y+0.5); ctx.lineTo(PW,y+0.5); ctx.stroke(); } }
+  if(o==='grid'){ ctx.globalAlpha=t; for(var x=0;x<PW;x+=64){ ctx.beginPath(); ctx.moveTo(x+0.5,0); ctx.lineTo(x+0.5,PH); ctx.stroke(); } for(var y=0;y<PH;y+=64){ ctx.beginPath(); ctx.moveTo(0,y+0.5); ctx.lineTo(PW,y+0.5); ctx.stroke(); } }
   else if(o==='clear'){ ctx.globalAlpha=1-t; for(var gx=200;gx<PW;gx+=110){ ctx.beginPath(); ctx.moveTo(gx,0); ctx.lineTo(gx,PH); ctx.stroke(); } ctx.beginPath(); ctx.moveTo(0,180); ctx.lineTo(PW,180); ctx.stroke(); }
   else if(o==='snap'){ ctx.save(); ctx.globalAlpha=1-t; ctx.lineWidth=2; for(var ix=160;ix<PW;ix+=120){ ctx.beginPath(); ctx.moveTo(ix,0); ctx.lineTo(ix,PH); ctx.stroke(); } ctx.restore(); ctx.globalAlpha=clamp(t*1.5,0,1); var bx=lerp(60,160,t); ctx.fillStyle='rgba(62,87,201,0.25)'; ctx.fillRect(bx, 80, 200, 160); ctx.strokeStyle='#3E57C9'; ctx.lineWidth=4; ctx.strokeRect(bx,80,200,160); txt(ctx,'가이드에 착 붙음', CX, 320, 22, C.indigo, 700); ctx.restore(); return; }
   else if(o==='ruler'){ ctx.globalAlpha=t; ctx.fillStyle='rgba(255,255,255,0.9)'; ctx.fillRect(0,0,PW,26); ctx.fillRect(0,0,26,PH); ctx.strokeStyle='#5F646C'; for(var rx=0;rx<PW;rx+=24){ ctx.beginPath(); ctx.moveTo(rx,0); ctx.lineTo(rx, rx%48===0?14:8); ctx.stroke(); } for(var ry=0;ry<PH;ry+=24){ ctx.beginPath(); ctx.moveTo(0,ry); ctx.lineTo(ry%48===0?14:8,ry); ctx.stroke(); } ctx.restore(); return; }
@@ -1900,6 +1900,7 @@ window.AEPV = { render: PV.render, types: PV, U: { bg: bg, txt: txt, fillRR: fil
 (function(){
 var E = window.AEPV, PV = E.types, U = E.U;
 var bg=U.bg, txt=U.txt, fillRR=U.fillRR, paint=U.paint, base=U.base, C=U.C, FF=U.FF, PW=U.PW, PH=U.PH, CX=U.CX, CY=U.CY;
+var lerp=U.lerp, clamp=U.clamp, seed=U.seed, fbm=U.fbm;
 
 /* ---------- text animators ---------- */
 PV.textAnim = function(ctx,t,o){
