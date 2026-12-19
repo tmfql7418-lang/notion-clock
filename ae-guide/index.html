@@ -1135,7 +1135,7 @@ PV.glasses3d = function(ctx,t){
 };
 PV.cylinder = function(ctx,t){
   if(t<=0){ paint(ctx,'pal'); return; }
-  remap(ctx,'pal',function(x,y){ var u=(x-CX)/(PW*0.36); var au=Math.abs(u); if(au>1) return [x,y]; var su=Math.asin(u)/(Math.PI/2); var sx=CX + (au>0.999?u*PW*0.36:Math.sin(u*Math.PI/2)*PW*0.42); OUT[0]=lerp(x, sx, t); var shade = 0.45+0.55*Math.sqrt(1-u*u); OUT[2]=shade; return OUT; });
+  remap(ctx,'pal',function(x,y){ var u=(x-CX)/(PW*0.36); var au=Math.abs(u); if(au>1) return [x,y]; var su=Math.asin(u)/(Math.PI/2); var sx=CX + (au>0.999?u*PW*0.36:Math.sin(u*Math.PI/2)*PW*0.42); OUT[0]=lerp(x, sx, t); OUT[1]=y; return OUT; });
 };
 PV.sphere = function(ctx,t,o){
   paint(ctx,'pal'); if(t<=0) return;
@@ -1419,7 +1419,7 @@ PV.colorOverlay = function(ctx,t,o){
   ctx.fillRect(0,0,PW,PH); ctx.restore();
 };
 PV.strokeText = function(ctx,t,o){
-  var col=(o&&o.c)||'#111214', w=(o&&o.w)||8;
+  var col=(o&&o.c)||'#E8458B', w=(o&&o.w)||5;
   ctx.fillStyle='#E9F0FD'; ctx.fillRect(0,0,PW,PH);
   if(t>0){ ctx.save(); ctx.font='800 80px '+FF; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.lineWidth=w*t*1.5; ctx.lineJoin='round'; ctx.strokeStyle=col; ctx.strokeText('Palette', CX, 164); ctx.restore(); }
   paint(ctx,'pal'); if(t<=0) return;
@@ -2122,9 +2122,10 @@ PV.glow = function(ctx,t,o){
     else { var a=Math.min(1,(thr-l)/55); d[i+3]=Math.round(a*255); d[i]=Math.min(255,d[i]*1.15+20); d[i+1]=Math.min(255,d[i+1]*1.15+20); d[i+2]=Math.min(255,d[i+2]*1.15+20); }
   }
   tc.putImageData(id,0,0);
-  var gl=U.makeCanvas(), gc=gl.getContext('2d'); gc.filter='blur(15px) saturate(1.9)'; gc.drawImage(tmp,0,0); gc.filter='none';
-  ctx.save(); ctx.globalAlpha=clamp(t,0,1); ctx.globalCompositeOperation='lighter'; ctx.drawImage(gl,0,0); ctx.drawImage(gl,0,0); ctx.restore();
-  paint(ctx,kind,0.45*t);
+  var gl=U.makeCanvas(), gc=gl.getContext('2d'); gc.filter='blur(10px) saturate(2.2) brightness(1.2)'; gc.drawImage(tmp,0,0); gc.drawImage(tmp,0,0); gc.filter='none';
+  var gw=U.makeCanvas(), gwc=gw.getContext('2d'); gwc.filter='blur(26px) saturate(2)'; gwc.drawImage(tmp,0,0); gwc.filter='none';
+  ctx.save(); ctx.globalAlpha=clamp(t,0,1); ctx.globalCompositeOperation='lighter'; ctx.drawImage(gw,0,0); ctx.drawImage(gl,0,0); ctx.drawImage(gl,0,0); ctx.restore();
+  paint(ctx,kind,0.3*t);
 };
 
 /* ---------- shadows / glows drawn from the artwork only ---------- */
@@ -2233,8 +2234,13 @@ PV.mask = function(ctx,t,o){
     return;
   }
   if(o==='feather'){
-    paint(ctx,'pal',0.45);
-    ctx.save(); ctx.globalAlpha=t; ctx.shadowColor='#3E57C9'; ctx.shadowBlur=46*t; ctx.fillStyle='#fff'; ctx.fillRect(CX-190, 96, 380, 150); ctx.restore();
+    paint(ctx,'pal',0.4);
+    if(t>0){
+      var ft=U.makeCanvas(), fc=ft.getContext('2d'); fc.drawImage(base('pal'),0,0);
+      fc.globalCompositeOperation='destination-in'; fc.shadowColor='#000'; fc.shadowBlur=lerp(2,50,t); fc.fillStyle='#000'; fc.fillRect(CX-170, 116, 340, 110);
+      ctx.save(); ctx.globalAlpha=clamp(t*1.4,0,1); ctx.drawImage(ft,0,0); ctx.restore();
+      ctx.strokeStyle='rgba(62,87,201,'+(0.35+0.65*t)+')'; ctx.lineWidth=3; ctx.setLineDash([12,10]); ctx.strokeRect(CX-170,116,340,110); ctx.setLineDash([]);
+    }
     txt(ctx,'가장자리 번짐 '+Math.round(t*100)+'%', CX, 310, 21, C.indigo, 700);
     return;
   }
