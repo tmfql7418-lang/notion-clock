@@ -5628,16 +5628,14 @@ PV.panel.posterizeTime = function(ctx,P,m,mo){
 
 /* ---- 15. Echo : Echo Time / Number Of Echoes / Starting Intensity / Decay ---- */
 function _echoObj(ctx, x, y, rot, alpha, scale){
+  // 글자 카드(Palette)가 움직이며 잔상을 남기는 모습
   ctx.save(); ctx.globalAlpha=alpha;
   ctx.translate(x,y); ctx.rotate(rot); ctx.scale(scale,scale);
-  var g=ctx.createLinearGradient(-70,-46,70,46); g.addColorStop(0,'#2A72C8'); g.addColorStop(0.5,'#FFC46B'); g.addColorStop(1,'#E8458B');
-  fillRR(ctx, -70,-46,140,92,16, g, '#FFFFFF', 4);
-  ctx.save(); ctx.beginPath(); ctx.rect(-63,-39,126,78); ctx.clip();
-  ctx.fillStyle='rgba(30,60,120,0.55)'; ctx.beginPath(); ctx.moveTo(-70,20); ctx.lineTo(-30,-12); ctx.lineTo(4,16); ctx.lineTo(40,-22); ctx.lineTo(70,12); ctx.lineTo(70,50); ctx.lineTo(-70,50); ctx.closePath(); ctx.fill();
-  ctx.fillStyle='#FFF3C4'; ctx.beginPath(); ctx.arc(34,-16,11,0,7); ctx.fill();
-  ctx.fillStyle='#1F6B55'; ctx.fillRect(-70,26,140,24);
-  ctx.fillStyle='#FF6B8A'; ctx.beginPath(); ctx.arc(-40,34,4,0,7); ctx.arc(-24,38,3,0,7); ctx.arc(18,36,4,0,7); ctx.fill();
-  ctx.restore();
+  fillRR(ctx, -88,-54,176,108,18, '#FFFFFF', '#C5D3F2', 2);
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.font='800 42px '+FF; ctx.fillStyle=C.indigo; ctx.fillText('Palette', 0, -8);
+  var cols=[C.coral,'#FFB43A',C.mint,C.sky,C.purple];
+  for(var i=0;i<5;i++){ ctx.beginPath(); ctx.arc(-44+i*22, 28, 6.5, 0, 7); ctx.fillStyle=cols[i]; ctx.fill(); }
   ctx.restore();
 }
 PV.panel.echo = function(ctx,P,m,mo){
