@@ -971,7 +971,7 @@ PV.twirl = function(ctx,t){
 PV.ripple = function(ctx,t,o){
   if(t<=0){ paint(ctx,'pal'); return; }
   if(o==='pulse'){
-    remap(ctx,'pal',function(x,y){ var dx=x-CX, dy=y-CY, r=Math.sqrt(dx*dx+dy*dy); var f=Math.sin(r*0.05 - t*5)*10*t; var k=r>1?(r+f)/r:1; OUT[0]=CX+dx*k; OUT[1]=CY+dy*k; return OUT; });
+    remap(ctx,'pal',function(x,y){ var dx=x-CX, dy=y-CY, r=Math.sqrt(dx*dx+dy*dy); var f=Math.sin(r*0.05 - t*5)*16*t; var k=r>1?(r+f)/r:1; OUT[0]=CX+dx*k; OUT[1]=CY+dy*k; return OUT; });
     return;
   }
   remap(ctx,'pal',function(x,y){ OUT[0]=x + Math.sin(y*0.055 + x*0.01)*t*22; OUT[1]=y + Math.cos(x*0.04)*t*16; return OUT; });
@@ -5262,6 +5262,7 @@ PV.vrChroma = function(ctx,t,o){
     d[i]=src[(yr*PW+xr)*4];
     d[i+1]=src[i+1];
     d[i+2]=src[(yb*PW+xb)*4+2];
+    d[i+3]=255;
   }
   ctx.putImageData(id,0,0);
   fillRR(ctx, 160, 326, 320, 26, 10, 'rgba(16,22,48,0.55)');
