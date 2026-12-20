@@ -4891,20 +4891,21 @@ PV.particlesDark = function(ctx,t,o){
     for(i=0;i<96;i++){ x=seed(i*5.9)*PW; y=PH-(seed(i*2.3)*PH*0.97*t); s=3+seed(i*9.1)*16; ctx.globalAlpha=t*0.9; ctx.strokeStyle=i%3? '#7FD4FF':'#FFFFFF'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(x, (y+PH)%PH, s, 0, 7); ctx.stroke(); }
     txt(ctx, 'Foam · 거품 방울', CX, 344, 17, '#C7D4FA', 700);
   } else if(o==='drizzle'){
-    // 물방울 + 파문이 또렷하게 보이도록 대비를 올림 (낮은 값에서도 잘 보임)
-    var dal=clamp(t*1.55,0,1);
+    // 실제 CC Drizzle처럼 가늘고 잔잔한 물방울 + 은은한 동심원 파문
+    var dal=clamp(t*1.5,0,1);
     if(dal>0.02){
-      for(i=0;i<40;i++){
-        x=seed(i*5.1)*PW; y=30+seed(i*2.1)*(PH-70);
-        s=(15+seed(i)*11)*(0.7+0.3*t);
-        var dg=ctx.createLinearGradient(x, y-s*2.2, x, y+6);
-        dg.addColorStop(0,'rgba(170,220,255,0)'); dg.addColorStop(0.55,'rgba(170,220,255,'+(0.8*dal).toFixed(3)+')'); dg.addColorStop(1,'rgba(240,250,255,'+dal.toFixed(3)+')');
-        ctx.fillStyle=dg; ctx.beginPath(); ctx.ellipse(x, y-s, s*0.36, s*1.5, 0, 0, 7); ctx.fill();
-        ctx.fillStyle='rgba(240,250,255,'+Math.min(1,0.55+0.45*dal).toFixed(3)+')';
-        ctx.beginPath(); ctx.arc(x, y, s*0.36, 0, 7); ctx.fill();
-        ctx.strokeStyle='rgba(150,212,255,'+(0.78*dal).toFixed(3)+')'; ctx.lineWidth=2.6;
-        ctx.beginPath(); ctx.ellipse(x, y+s*0.6, s*(1.45+0.4*t), s*(0.5+0.16*t), 0, 0, 7); ctx.stroke();
-        if(seed(i*3.7)>0.3){ ctx.strokeStyle='rgba(200,236,255,'+(0.45*dal).toFixed(3)+')'; ctx.lineWidth=2; ctx.beginPath(); ctx.ellipse(x, y+s*0.6, s*(2.1+0.6*t), s*(0.75+0.22*t), 0, 0, 7); ctx.stroke(); }
+      for(i=0;i<28;i++){
+        x=seed(i*5.1)*PW; y=36+seed(i*2.1)*(PH-84);
+        s=(8+seed(i)*6)*(0.7+0.3*t);
+        var dg=ctx.createLinearGradient(x, y-s*2.0, x, y+4);
+        dg.addColorStop(0,'rgba(170,220,255,0)'); dg.addColorStop(0.55,'rgba(170,220,255,'+(0.5*dal).toFixed(3)+')'); dg.addColorStop(1,'rgba(232,246,255,'+(0.85*dal).toFixed(3)+')');
+        ctx.fillStyle=dg; ctx.beginPath(); ctx.ellipse(x, y-s*0.9, s*0.24, s*1.35, 0, 0, 7); ctx.fill();
+        ctx.fillStyle='rgba(232,246,255,'+(0.8*dal).toFixed(3)+')';
+        ctx.beginPath(); ctx.arc(x, y, s*0.22, 0, 7); ctx.fill();
+        ctx.strokeStyle='rgba(150,212,255,'+(0.5*dal).toFixed(3)+')'; ctx.lineWidth=1.2;
+        ctx.beginPath(); ctx.ellipse(x, y+s*0.55, s*(1.75+0.45*t), s*(0.55+0.16*t), 0, 0, 7); ctx.stroke();
+        if(seed(i*3.7)>0.4){ ctx.strokeStyle='rgba(190,230,255,'+(0.24*dal).toFixed(3)+')'; ctx.lineWidth=1;
+          ctx.beginPath(); ctx.ellipse(x, y+s*0.55, s*(2.6+0.7*t), s*(0.82+0.22*t), 0, 0, 7); ctx.stroke(); }
       }
     }
     txt(ctx, 'CC Drizzle · 물방울', CX, 344, 17, '#C7D4FA', 700);
