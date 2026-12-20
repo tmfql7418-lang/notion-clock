@@ -4031,15 +4031,16 @@ PV.ch3d = function(ctx,t,mode){
   }
   if(mode==='depthmatte'){
     // 가까운 쪽(밝은 깊이)만 남기고 먼 쪽은 투명(체크무늬)으로
-    var cut = lerp(0.08, 0.68, t);
+    var cut = lerp(0.08, 0.78, t);
     var tmp2=U.makeCanvas(), tc2=tmp2.getContext('2d'); tc2.drawImage(sc.far,0,0); tc2.drawImage(sc.mid,0,0); tc2.drawImage(sc.near,0,0);
     var sd=tc2.getImageData(0,0,PW,PH), dd=sd.data;
     checkerBG(ctx, 18, '#2A3358', '#1D2544');
     for(var i3=0;i3<dd.length;i3+=4){
       var closeness3 = depData[i3]/255;
-      var a = closeness3>cut ? 1 : clamp(1-(cut-closeness3)*24, 0, 1)*0.28;
+      var a = closeness3>cut ? 1 : clamp(1-(cut-closeness3)*24, 0, 1)*0.06;
       dd[i3+3] = Math.round(255*a);
     }
+    tc2.putImageData(sd,0,0);
     ctx.drawImage(tmp2,0,0);
     txt(ctx, 'Depth Matte · Depth '+(cut*100|0)+'% 보다 가까운 것만 남김', CX, 344, 17, '#EAF0FF', 700);
     return;
@@ -4058,6 +4059,7 @@ PV.ch3d = function(ctx,t,mode){
       }
       nd.data[i4+3]=Math.round(255*a4*Math.min(1, t*1.25));
     }
+    tc4.putImageData(nd,0,0);
     ctx.drawImage(tmp4,0,0);
     if(mode==='crypto'){
       ctx.save(); ctx.strokeStyle='#FF6BD6'; ctx.lineWidth=2.5; ctx.setLineDash([7,6]);
