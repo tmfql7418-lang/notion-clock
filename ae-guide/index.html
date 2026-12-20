@@ -4263,11 +4263,11 @@ function sceneLayerAt(x,y){
 }
 PV.ch3d = function(ctx,t,mode){
   var sc=scene3d();
-  if(t<=0){ paint(ctx,'pal'); return; }
   var depData = sc.dep.getContext('2d').getImageData(0,0,PW,PH).data;
   function sharpDraw(){
     ctx.drawImage(sc.far,0,0); ctx.drawImage(sc.mid,0,0); ctx.drawImage(sc.near,0,0);
   }
+  if(t<=0){ sharpDraw(); return; }
   if(mode==='extract' || mode==='extractor'){
     // 3D 채널을 흑백(또는 R 채널)으로 뽑기
     var id=ctx.createImageData(PW,PH), d=id.data;
@@ -4276,8 +4276,7 @@ PV.ch3d = function(ctx,t,mode){
       if(mode==='extractor'){ d[i]=dv; d[i+1]=0; d[i+2]=0; } else { d[i]=dv; d[i+1]=dv; d[i+2]=dv; }
       d[i+3]=255;
     }
-    paint(ctx,'pal');
-    if(t<1){ ctx.save(); ctx.globalAlpha=1-t; sharpDraw(); ctx.restore(); }
+    sharpDraw();
     ctx.save(); ctx.globalAlpha=Math.min(1, t*1.2); var tmp=U.makeCanvas(), tc=tmp.getContext('2d'); tc.putImageData(id,0,0); ctx.drawImage(tmp,0,0); ctx.restore();
     txt(ctx, mode==='extractor' ? 'Extractor · Depth(R) 채널만 뽑음' : '3D Channel Extract · Depth (가까울수록 밝음)', CX, 344, 17, mode==='extractor' ? '#FFB9B9' : '#EAF0FF', 700);
     return;
@@ -4369,8 +4368,7 @@ PV.ch3d = function(ctx,t,mode){
       else { d5[o5]=col[0]; d5[o5+1]=col[1]; d5[o5+2]=col[2]; }
       d5[o5+3]=255;
     }
-    paint(ctx,'pal');
-    if(t<1){ ctx.save(); ctx.globalAlpha=1-t; ctx.drawImage(sc.far,0,0); ctx.drawImage(sc.mid,0,0); ctx.drawImage(sc.near,0,0); ctx.restore(); }
+    sharpDraw();
     var it=U.makeCanvas(), itc=it.getContext('2d'); itc.putImageData(id5,0,0);
     ctx.save(); ctx.globalAlpha=Math.min(1,t*1.2); ctx.drawImage(it,0,0); ctx.restore();
     // 범례
@@ -4656,6 +4654,7 @@ PV.spill = function(ctx,t,o){
 PV.panel = {};
 
 function _ptxt(ctx, s, col){ txt(ctx, s, CX, 344, 17, col||'#3A466E', 700); }
+function _ptxtDark(ctx, s, col){ ctx.save(); ctx.fillStyle='rgba(8,12,30,0.52)'; ctx.fillRect(0,332,PW,28); ctx.restore(); _ptxt(ctx, s, col||'#F2F6FF'); }
 function _v3noise2(x,y){
   var xi=Math.floor(x), yi=Math.floor(y), xf=x-xi, yf=y-yi;
   function h(a,b){ return seed(a*57.0+b*131.0+7.3); }
@@ -4719,7 +4718,7 @@ PV.panel.gaussianBlur = function(ctx,P,m,mo){
     if(rep){ ctx.fillStyle='#E9F0FD'; ctx.fillRect(0,0,PW,PH); ctx.drawImage(base('pal'), -(r), 0, PW+r*2, PH); _dirBlurH(ctx, base('pal'), r, dim===1, true); }
     else { ctx.fillStyle='#E9F0FD'; ctx.fillRect(0,0,PW,PH); _dirBlurH(ctx, base('pal'), r, dim===1, false); }
   }
-  _ptxt(ctx, 'Gaussian Blur · Blurriness '+r.toFixed(0)+(dim===1?'px 가로만':(dim===2?'px 세로만':'px'))+(rep?' · Repeat Edge':''), '#33427A');
+  _ptxtDark(ctx, 'Gaussian Blur · Blurriness '+r.toFixed(0)+(dim===1?'px 가로만':(dim===2?'px 세로만':'px'))+(rep?' · Repeat Edge':''), '#F2F6FF');
 };
 
 /* ---- 3. Hue/Saturation : Master Hue / Saturation / Lightness / Colorize ---- */
@@ -4826,7 +4825,7 @@ PV.panel.waveWarp = function(ctx,P,m,mo){
     d[o]=src[si]; d[o+1]=src[si+1]; d[o+2]=src[si+2]; d[o+3]=255;
   }
   ctx.putImageData(id,0,0);
-  _ptxt(ctx, 'Wave Warp · '+['Sine','Square','Triangle'][type]+' · Height '+amp+'px · Width '+wl+'px · Speed '+Math.round(P.speed));
+  _ptxtDark(ctx, 'Wave Warp · '+['Sine','Square','Triangle'][type]+' · Height '+amp+'px · Width '+wl+'px · Speed '+Math.round(P.speed));
 };
 
 /* ---- 8. Linear Wipe : Transition Completion / Wipe Angle / Feather ---- */
@@ -4853,7 +4852,7 @@ PV.panel.linearWipe = function(ctx,P,m,mo){
     var nx=-sa, ny=ca, mx=CX+p*diag*ca, my=CY+p*diag*sa;
     ctx.beginPath(); ctx.moveTo(mx+nx*420, my+ny*420); ctx.lineTo(mx-nx*420, my-ny*420); ctx.stroke(); ctx.restore();
   }
-  _ptxt(ctx, 'Linear Wipe · Completion '+comp.toFixed(0)+'% · Angle '+Math.round(P.angle)+'° · Feather '+Math.round(P.feather)+'px');
+  _ptxtDark(ctx, 'Linear Wipe · Completion '+comp.toFixed(0)+'% · Angle '+Math.round(P.angle)+'° · Feather '+Math.round(P.feather)+'px');
 };
 
 /* ---- 9. Fractal Noise : Contrast / Brightness / Complexity / Scale ---- */
@@ -4896,7 +4895,7 @@ PV.panel.turbulentDisplace = function(ctx,P,m,mo){
     d[o]=src[si]; d[o+1]=src[si+1]; d[o+2]=src[si+2]; d[o+3]=255;
   }
   ctx.putImageData(id,0,0);
-  _ptxt(ctx, 'Turbulent Displace · Amount '+Math.round(amp)+'px · Size '+(1/sc|0)+' · Evolution '+Math.round(P.evolution)+'°');
+  _ptxtDark(ctx, 'Turbulent Displace · Amount '+Math.round(amp)+'px · Size '+(1/sc|0)+' · Evolution '+Math.round(P.evolution)+'°');
 };
 
 /* ---- 11. Corner Pin : Upper Left / Upper Right / Lower Left / Lower Right ---- */
@@ -4921,7 +4920,7 @@ PV.panel.cornerPin = function(ctx,P,m,mo){
     ctx.fillStyle='rgba(16,22,48,0.82)'; fillRR(ctx, p[0]-42, p[1]+(i<2?14:-32), 84, 20, 6, 'rgba(16,22,48,0.82)');
     txt(ctx, nm[i], p[0], p[1]+(i<2?24:-22), 11.5, '#FFE9A8', 700); ctx.restore();
   }
-  _ptxt(ctx, 'Corner Pin · UL '+Math.round(P.ul)+' · UR '+Math.round(P.ur)+' · LL '+Math.round(P.ll)+' · LR '+Math.round(P.lr));
+  _ptxtDark(ctx, 'Corner Pin · UL '+Math.round(P.ul)+' · UR '+Math.round(P.ur)+' · LL '+Math.round(P.ll)+' · LR '+Math.round(P.lr));
 };
 
 /* ---- 12. Transform : Position / Scale / Rotation / Opacity ---- */
@@ -4956,7 +4955,7 @@ PV.panel.mosaic = function(ctx,P,m,mo){
     for(var y=0;y<PH;y+=ch){ ctx.beginPath(); ctx.moveTo(0,y+0.5); ctx.lineTo(PW,y+0.5); ctx.stroke(); }
     ctx.restore();
   }
-  _ptxt(ctx, 'Mosaic · Horizontal '+hb+' · Vertical '+vb+' · '+(P.sharp?'Sharp Colors':'Soft')+' · '+cw+'×'+ch+'px 블록');
+  _ptxtDark(ctx, 'Mosaic · Horizontal '+hb+' · Vertical '+vb+' · '+(P.sharp?'Sharp Colors':'Soft')+' · '+cw+'×'+ch+'px 블록');
 };
 
 /* ---- 14. Posterize Time : Frame Rate (+ 움직임 재생) ---- */
