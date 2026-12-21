@@ -1023,10 +1023,51 @@ PV.freeTransform = function(ctx,t){
   ctx.save(); ctx.translate(CX,CY); ctx.rotate(t*0.22); ctx.scale(1-0.25*t,1-0.1*t); ctx.drawImage(base('pal'),-CX,-CY); ctx.restore();
 };
 PV.bend = function(ctx,t){
+  if(base('pal') === base('paltext')){
+    bg(ctx);
+    var BX=136, BY=98, BW=368, BH=164;
+    var arch=t*58;
+    // 원래 직사각형 테두리(점선)
+    ctx.save(); ctx.strokeStyle='rgba(120,140,200,0.45)'; ctx.lineWidth=1.5; ctx.setLineDash([6,6]); ctx.strokeRect(BX,BY,BW,BH); ctx.restore();
+    // 휘어진 베지어 테두리(위·아래 변 모두 곡선)
+    function curveY(x, edgeY){
+      var u=clamp((x-BX)/BW, 0, 1);
+      var s=Math.sin(u*Math.PI);
+      return edgeY - s*arch;
+    }
+    ctx.save();
+    ctx.strokeStyle='#3E57C9'; ctx.lineWidth=2;
+    ctx.beginPath();
+    ctx.moveTo(BX, BY);
+    for(var i=0;i<=48;i++){ var xx=BX+BW*(i/48); ctx.lineTo(xx, curveY(xx, BY)); }
+    for(var j=48;j>=0;j--){ var xx2=BX+BW*(j/48); ctx.lineTo(xx2, curveY(xx2, BY+BH)); }
+    ctx.closePath(); ctx.stroke();
+    ctx.restore();
+    // 글씨 레이어만 곡선을 따라 휨(배경 고정)
+    var src=base('textCard');
+    for(var x=BX; x<BX+BW; x+=2){
+      var w=Math.min(2, BX+BW-x);
+      var u2=(x+w/2-BX)/BW;
+      var dy=-Math.sin(u2*Math.PI)*arch;
+      var sx=(u2-0.5)*t*12;
+      ctx.drawImage(src, x, BY, w, BH, x+sx, BY+dy, w, BH);
+    }
+    // 네 꼭짓점 베지어 점
+    [[BX,BY],[BX+BW,BY],[BX+BW,BY+BH],[BX,BY+BH]].forEach(function(pt){
+      ctx.save(); ctx.fillStyle='#3E57C9'; ctx.strokeStyle='#fff'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.arc(pt[0], pt[1], 5, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore();
+    });
+    return;
+  }
   if(t<=0){ paint(ctx,'pal'); return; }
   remap(ctx,'pal',function(x,y){ var dx=x-CX; OUT[0]=x; OUT[1]=y - Math.sin((x/PW)*Math.PI)*t*95; return OUT; });
 };
 PV.slant = function(ctx,t){
+  bg(ctx);
+  if(base('pal') === base('paltext')){
+    ctx.save(); ctx.translate(CX,CY); ctx.transform(1,0,-0.45*t,1,0,0); ctx.translate(-CX,-CY); ctx.drawImage(base('textCard'),0,0); ctx.restore();
+    return;
+  }
   if(t<=0){ paint(ctx,'pal'); return; }
   paint(ctx,'pal'); ctx.save(); ctx.translate(CX,0); ctx.transform(1,0,-0.38*t,1,0,0); ctx.translate(-CX,0); ctx.drawImage(base('pal'),0,0); ctx.restore();
 };
@@ -1049,6 +1090,11 @@ PV.pageTurn = function(ctx,t){
   ctx.save(); ctx.fillStyle=g; ctx.beginPath(); ctx.moveTo(edge,0); ctx.quadraticCurveTo(edge+84, PH*0.5, edge, PH); ctx.quadraticCurveTo(edge+46, PH*0.5, edge, 0); ctx.fill(); ctx.restore();
 };
 PV.cornerPin = function(ctx,t){
+  bg(ctx);
+  if(base('pal') === base('paltext')){
+    ctx.save(); ctx.translate(CX,CY); ctx.transform(1-0.12*t, -0.10*t, 0.16*t, 1-0.16*t, 0, 0); ctx.scale(0.92,0.88); ctx.drawImage(base('textCard'),-CX,-CY); ctx.restore();
+    return;
+  }
   paint(ctx,'pal');
   if(t<=0) return;
   ctx.save(); ctx.translate(CX,CY); ctx.transform(1-0.12*t, -0.10*t, 0.16*t, 1-0.16*t, 0, 0); ctx.scale(0.86,0.82); ctx.drawImage(base('pal'),-CX,-CY); ctx.restore();
@@ -4065,8 +4111,8 @@ function isSceneNode(node){
   if(/^effect-utility-/.test(id)) return true;
   if(/^effect-transition-/.test(id)) return true;
   if(/^effect-simulation-/.test(id)) return true;
-  if(/^effect-stylize-/.test(id)) return id !== 'effect-stylize-roughen-edges';
-  if(/^effect-distort-/.test(id)) return !/^effect-distort-(corner-pin|cc-power-pin|transform)$/.test(id);
+  if(/^effect-stylize-/.test(id)) return !/^effect-stylize-(roughen-edges|find-edges|emboss|motion-tile|cc-repetile|cc-hextile|scatter)$/.test(id);
+  if(/^effect-distort-/.test(id)) return /^effect-distort-(rolling-shutter-repair|warp-stabilizer|detail-preserving-upscale|optics-compensation|cc-lens|magnify|cc-page-turn)$/.test(id);
   if(/^effect-perspective-/.test(id)) return !/^effect-perspective-(drop-shadow|radial-shadow|bevel-alpha|bevel-edges)$/.test(id);
   if(id === 'effect-obsolete-basic-3d' || id === 'effect-obsolete-gaussian-blur-legacy' || id === 'effect-obsolete-reduce-interlace-flicker') return true;
   return false;
@@ -5570,24 +5616,35 @@ PV.panel.turbulentDisplace = function(ctx,P,m,mo){
 /* ---- 11. Corner Pin : Upper Left / Upper Right / Lower Left / Lower Right ---- */
 PV.panel.cornerPin = function(ctx,P,m,mo){
   bg(ctx);
-  var lim=150;
+  var BX=136, BY=98, BW=368, BH=164;
+  var lim=96;
   function pt(bx,by,v){
-    var dx=CX-bx, dy=CY-by, L=Math.sqrt(dx*dx+dy*dy)||1;
+    var dx=CX-bx, dy=(BY+BH/2)-by, L=Math.sqrt(dx*dx+dy*dy)||1;
     var k = v<50 ? (50-v)/50*lim : -(v-50)/50*lim*0.55;
     return [bx + dx/L*k, by + dy/L*k];
   }
-  var q=[pt(0,0,P.ul), pt(PW,0,P.ur), pt(PW,PH,P.lr), pt(0,PH,P.ll)];
+  var q=[pt(BX,BY,P.ul), pt(BX+BW,BY,P.ur), pt(BX+BW,BY+BH,P.lr), pt(BX,BY+BH,P.ll)];
   // 원래 테두리 점선
-  ctx.save(); ctx.strokeStyle='rgba(120,140,200,0.5)'; ctx.lineWidth=1.5; ctx.setLineDash([6,6]); ctx.strokeRect(0.5,0.5,PW-1,PH-1); ctx.restore();
-  mapQuad(ctx, base('pal'), q, 6);
+  ctx.save(); ctx.strokeStyle='rgba(120,140,200,0.45)'; ctx.lineWidth=1.5; ctx.setLineDash([6,6]); ctx.strokeRect(BX,BY,BW,BH); ctx.restore();
+  // 글씨·점 부분만 잘라 원근 매핑(배경 고정)
+  var tc=makeCanvas(); tc.width=BW; tc.height=BH;
+  tc.getContext('2d').drawImage(base('textCard'), BX, BY, BW, BH, 0, 0, BW, BH);
+  mapQuad(ctx, tc, q, 6);
+  // 변형된 사각형 테두리
+  ctx.save(); ctx.strokeStyle='rgba(62,87,201,0.65)'; ctx.lineWidth=1.8;
+  ctx.beginPath(); ctx.moveTo(q[0][0],q[0][1]); ctx.lineTo(q[1][0],q[1][1]); ctx.lineTo(q[2][0],q[2][1]); ctx.lineTo(q[3][0],q[3][1]); ctx.closePath(); ctx.stroke(); ctx.restore();
   // 모서리 핸들
   var nm=['Upper Left','Upper Right','Lower Right','Lower Left'];
   for(var i=0;i<4;i++){
     var p=q[i];
+    var ly = i<2 ? p[1]-26 : p[1]+26;
+    if(ly < 16) ly = p[1]+24;
+    if(ly > PH-32) ly = p[1]-24;
+    var lx = clamp(p[0], 46, PW-46);
     ctx.save(); ctx.fillStyle='#FFD24C'; ctx.strokeStyle='#8A5A00'; ctx.lineWidth=2;
     ctx.beginPath(); ctx.arc(p[0],p[1],8,0,7); ctx.fill(); ctx.stroke();
-    ctx.fillStyle='rgba(16,22,48,0.82)'; fillRR(ctx, p[0]-42, p[1]+(i<2?14:-32), 84, 20, 6, 'rgba(16,22,48,0.82)');
-    txt(ctx, nm[i], p[0], p[1]+(i<2?24:-22), 11.5, '#FFE9A8', 700); ctx.restore();
+    ctx.fillStyle='rgba(16,22,48,0.82)'; fillRR(ctx, lx-42, ly-10, 84, 20, 6, 'rgba(16,22,48,0.82)');
+    txt(ctx, nm[i], lx, ly, 11.5, '#FFE9A8', 700); ctx.restore();
   }
   _ptxtDark(ctx, 'Corner Pin · UL '+Math.round(P.ul)+' · UR '+Math.round(P.ur)+' · LL '+Math.round(P.ll)+' · LR '+Math.round(P.lr));
 };
