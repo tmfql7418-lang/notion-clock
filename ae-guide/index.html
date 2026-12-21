@@ -5627,7 +5627,7 @@ PV.panel.cornerPin = function(ctx,P,m,mo){
   // 원래 테두리 점선
   ctx.save(); ctx.strokeStyle='rgba(120,140,200,0.45)'; ctx.lineWidth=1.5; ctx.setLineDash([6,6]); ctx.strokeRect(BX,BY,BW,BH); ctx.restore();
   // 글씨·점 부분만 잘라 원근 매핑(배경 고정)
-  var tc=makeCanvas(); tc.width=BW; tc.height=BH;
+  var tc=U.makeCanvas(); tc.width=BW; tc.height=BH;
   tc.getContext('2d').drawImage(base('textCard'), BX, BY, BW, BH, 0, 0, BW, BH);
   mapQuad(ctx, tc, q, 6);
   // 변형된 사각형 테두리
