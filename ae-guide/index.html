@@ -353,6 +353,11 @@
   .note-chip[aria-pressed="true"]{background:var(--key);color:var(--on-key);font-weight:600}
   .note-chip .chip-n{font-variant-numeric:tabular-nums;opacity:.72;font-weight:500}
   .note-chip .chip-star{width:13px;height:13px;fill:currentColor}
+  .note-export{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 13px;border:0;border-radius:999px;background:var(--fill);color:var(--quiet);font:inherit;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer;transition:transform 120ms ease-out,opacity 160ms ease-out}
+  .note-export:active{transform:scale(.97)}
+  .note-export:focus-visible{outline:2px solid var(--key);outline-offset:2px}
+  .note-export[hidden]{display:none}
+  .note-export:disabled{opacity:.55;cursor:default;transform:none}
   /* 공유(읽기 전용) 선생님 메모 표기 */
   .nc-shared{flex:0 0 auto;display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:999px;background:var(--fill);color:var(--quiet);font-size:10.5px;font-weight:600;letter-spacing:.01em;line-height:1;white-space:nowrap}
   .nc-top{display:flex;align-items:center;gap:6px;min-width:0}
@@ -7077,7 +7082,7 @@ function isSharedId(id){
   return SHARED.some(n=>n.id===id);
 }
 const noteKey = id => 'ae-note-' + id;
-const NST = { openId:null, mode:'view', menuId:null, filter:'teacher', composeTeacher:false, pressTimer:null, pressId:null, pressX:0, pressY:0, suppressClick:false, suppressTimer:null, composeImages:[], editImages:[], saving:false };
+const NST = { openId:null, mode:'view', menuId:null, filter:'teacher', composeTeacher:false, pressTimer:null, pressId:null, pressX:0, pressY:0, suppressClick:false, suppressTimer:null, composeImages:[], editImages:[], saving:false, exporting:false };
 
 function todayISO(){
   const d = new Date(), p = n => String(n).padStart(2,'0');
@@ -7540,6 +7545,7 @@ function ensureNotesDom(){
     <div class="note-chips" id="noteChips" role="group" aria-label="메모 분류">
       <button class="note-chip" data-note-act="chip" data-chip="teacher" aria-pressed="true"><svg class="ic chip-star" aria-hidden="true"><use href="#ic-star"></use></svg> 선생님 수업 <span class="chip-n" data-chip-n="teacher">0</span></button>
       <button class="note-chip" data-note-act="chip" data-chip="mine" aria-pressed="false">내 자료 <span class="chip-n" data-chip-n="mine">0</span></button>
+      <button class="note-export" id="noteExportBtn" type="button" data-note-act="exportTeacher" hidden>내보내기</button>
     </div>
     <div class="note-cards" id="noteCards"></div>
     <p class="note-empty" id="noteEmpty" hidden></p>`;
@@ -7655,6 +7661,7 @@ function renderNoteCards(){
   }
   const list = searched.filter(n => filt === 'teacher' ? !!n.isTeacher : (!n.isTeacher && !n.shared));
   if(countEl) countEl.textContent = fq ? (list.length + ' / ' + all.length + '개') : (list.length + '개');
+  syncExportBtn();
   const groups = [];
   const byDate = {};
   list.forEach(n => {
@@ -7684,6 +7691,66 @@ function renderNoteCards(){
       else if(filt === 'teacher') emptyEl.textContent = '선생님 수업으로 표시한 메모가 없어요. 메모의 별표를 누르면 여기에 모여요.';
       else emptyEl.textContent = '내 자료가 없어요.';
     }
+  }
+}
+/* ---------- ★ 선생님 수업 로컬 메모 내보내기 ---------- */
+function localTeacherNotes(){
+  return NOTES.filter(n => n && !n.shared && !!n.isTeacher);
+}
+function syncExportBtn(){
+  const btn = document.getElementById('noteExportBtn');
+  if(!btn) return;
+  const show = NST.filter === 'teacher' && localTeacherNotes().length > 0;
+  btn.hidden = !show;
+  btn.disabled = !!NST.exporting;
+  btn.textContent = NST.exporting ? '파일 만드는 중…' : '내보내기';
+}
+async function exportTeacherNotes(){
+  if(NST.exporting) return;
+  const list = localTeacherNotes();
+  if(!list.length){ showToast('내보낼 선생님 수업 메모가 없어요'); return; }
+  NST.exporting = true;
+  syncExportBtn();
+  try{
+    await new Promise(r => setTimeout(r, 40));
+    const notes = [];
+    let photoCount = 0, missingCount = 0;
+    for(const n of list){
+      const out = { id:n.id, date:n.date, title:n.title || '', body:n.body || '', isTeacher:true, updatedAt:n.updatedAt || '' };
+      const imgs = noteImages(n);
+      if(imgs.length){
+        out.images = [];
+        for(const im of imgs){
+          let data = null;
+          try{ data = await photoGet(im.id); }catch(e){ data = null; }
+          if(data){
+            out.images.push({ id:im.id, name:im.name || '사진', w:Number(im.w) || 0, h:Number(im.h) || 0, data });
+            photoCount++;
+          }else{
+            out.images.push({ id:im.id, name:im.name || '사진', w:Number(im.w) || 0, h:Number(im.h) || 0, data:null, missing:true });
+            missingCount++;
+          }
+        }
+      }
+      notes.push(out);
+    }
+    const payload = { exportedAt:new Date().toISOString(), count:notes.length, notes };
+    const blob = new Blob([JSON.stringify(payload)], { type:'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'ae-teacher-notes-export-' + todayISO() + '.json';
+    a.rel = 'noopener';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(()=>{ try{ a.remove(); }catch(e){} try{ URL.revokeObjectURL(url); }catch(e){} }, 4000);
+    showToast('메모 ' + notes.length + '개' + (photoCount ? ' · 사진 ' + photoCount + '장' : '') + '을 파일로 내보냈어요' + (missingCount ? ' (사진 ' + missingCount + '장은 비어 있어요)' : ''));
+  }catch(e){
+    showToast('내보내기 파일을 만들지 못했어요');
+  }finally{
+    NST.exporting = false;
+    syncExportBtn();
   }
 }
 function openNote(id){
@@ -7906,6 +7973,7 @@ function onNotesClick(e){
     if(a === 'star'){ e.stopPropagation(); toggleNoteTeacher(act.dataset.starId || actId); return; }
     if(a === 'composeStar'){ e.stopPropagation(); NST.composeTeacher = !NST.composeTeacher; syncComposeStar(); return; }
     if(a === 'chip'){ e.stopPropagation(); NST.filter = act.dataset.chip === 'mine' ? 'mine' : 'teacher'; renderNoteCards(); return; }
+    if(a === 'exportTeacher'){ e.stopPropagation(); exportTeacherNotes(); return; }
     if(a === 'photo'){ e.stopPropagation(); openPhotoViewer(actId, Number(act.dataset.photoIdx) || 0); return; }
     if(a === 'removeComposePhoto'){ e.stopPropagation(); removeDraftPhoto('compose', act.dataset.photoRm); return; }
     if(a === 'removeEditPhoto'){ e.stopPropagation(); removeDraftPhoto('edit', act.dataset.photoRm); return; }
