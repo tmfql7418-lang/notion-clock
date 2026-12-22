@@ -271,9 +271,16 @@
   .note-search{flex:1;min-width:0;font-size:14px}
   .note-search::-webkit-search-cancel-button{-webkit-appearance:none}
   .note-count{flex:0 0 auto;font-size:12.5px;color:var(--faint);white-space:nowrap;font-variant-numeric:tabular-nums}
-  .note-cards{display:grid;grid-template-columns:1fr;gap:8px;align-items:start}
+  .note-cards{display:flex;flex-direction:column;gap:18px}
   .note-cards[hidden]{display:none}
-  @media (min-width:640px){ .note-cards{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px} .nc-body{-webkit-line-clamp:3} }
+  .note-day{min-width:0}
+  .note-day-head{display:flex;align-items:center;gap:8px;margin:0 2px 8px}
+  .note-day-date{display:inline-flex;align-items:baseline;margin:0;font-size:14.5px;font-weight:700;letter-spacing:-0.01em;line-height:1.3;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .note-day-date i{font-style:normal;font-weight:600;color:var(--quiet);margin-left:4px}
+  .note-day-count{font-size:12px;color:var(--faint);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .note-day-head::after{content:"";flex:1;height:1px;background:var(--fill)}
+  .note-day-grid{display:grid;grid-template-columns:1fr;gap:8px;align-items:start}
+  @media (min-width:640px){ .note-day-grid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px} .nc-body{-webkit-line-clamp:3} }
   .notecard{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:44px;border:0;border-radius:16px;background:var(--card);color:inherit;font:inherit;text-align:left;padding:11px 14px 12px;cursor:pointer;transition:transform 120ms ease-out}
   .notecard:active{transform:scale(.985)}
   .notecard:focus-visible{outline:2px solid var(--key);outline-offset:2px}
@@ -326,12 +333,12 @@
   .note-flag{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:0 13px;border:0;border-radius:999px;background:var(--fill);color:var(--quiet);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;transition:transform 120ms ease-out,background 160ms ease-out,color 160ms ease-out}
   .note-flag:active{transform:scale(.96)}
   .note-flag:focus-visible{outline:2px solid var(--key);outline-offset:2px}
-  .note-flag .nf-star{font-size:16px;line-height:1;color:var(--faint)}
-  .note-flag[aria-pressed="true"]{background:var(--gold-soft);color:var(--text)}
-  .note-flag[aria-pressed="true"] .nf-star{color:var(--gold)}
-  .note-flag.nf-icon{width:44px;padding:0;background:none}
-  .note-flag.nf-icon .nf-star{font-size:19px}
-  .note-flag.nf-icon[aria-pressed="true"]{background:var(--gold-soft)}
+  .note-flag .nf-star{width:16px;height:16px;color:currentColor}
+  .note-flag[aria-pressed="true"]{background:var(--fill);color:var(--text)}
+  .note-flag[aria-pressed="true"] .nf-star{fill:currentColor}
+  .note-flag.nf-icon{width:44px;padding:0;background:none;color:var(--quiet)}
+  .note-flag.nf-icon .nf-star{width:18px;height:18px}
+  .note-flag.nf-icon[aria-pressed="true"]{background:none;color:var(--text)}
   .nc-subrow .note-flag{margin-right:auto}
   .notecard-row{position:relative;display:flex;min-width:0}
   .notecard-row .notecard{padding-right:50px}
@@ -345,6 +352,7 @@
   .note-chip:focus-visible{outline:2px solid var(--key);outline-offset:2px}
   .note-chip[aria-pressed="true"]{background:var(--key);color:var(--on-key);font-weight:600}
   .note-chip .chip-n{font-variant-numeric:tabular-nums;opacity:.72;font-weight:500}
+  .note-chip .chip-star{width:13px;height:13px;fill:currentColor}
 
 </style>
 </head>
@@ -6939,7 +6947,7 @@ try{
   }
 }catch(e){}
 const noteKey = id => 'ae-note-' + id;
-const NST = { openId:null, mode:'view', menuId:null, filter:'all', composeTeacher:false, pressTimer:null, pressId:null, pressX:0, pressY:0, suppressClick:false, suppressTimer:null };
+const NST = { openId:null, mode:'view', menuId:null, filter:'teacher', composeTeacher:false, pressTimer:null, pressId:null, pressX:0, pressY:0, suppressClick:false, suppressTimer:null };
 
 function todayISO(){
   const d = new Date(), p = n => String(n).padStart(2,'0');
@@ -6989,7 +6997,7 @@ function ensureNotesDom(){
       </div>
       <textarea class="note-field nc-bodyin" id="noteBody" rows="2" placeholder="수업에서 배운 내용을 적어 보세요" aria-label="메모 내용"></textarea>
       <div class="nc-subrow">
-        <button class="note-flag" id="noteTeacherToggle" data-note-act="composeStar" aria-pressed="false"><span class="nf-star" aria-hidden="true">☆</span><span class="nf-label">선생님 수업</span></button>
+        <button class="note-flag" id="noteTeacherToggle" data-note-act="composeStar" aria-pressed="false" aria-label="선생님 수업 별표"><svg class="ic nf-star" aria-hidden="true"><use href="#ic-star"></use></svg><span class="nf-label">선생님 수업</span></button>
         <span class="nc-hint">Ctrl+Enter로도 저장돼요</span>
         <button class="note-save" data-note-act="save">저장</button>
       </div>
@@ -6999,9 +7007,8 @@ function ensureNotesDom(){
       <span class="note-count" id="noteCount"></span>
     </div>
     <div class="note-chips" id="noteChips" role="group" aria-label="메모 분류">
-      <button class="note-chip" data-note-act="chip" data-chip="all" aria-pressed="true">전체 <span class="chip-n" data-chip-n="all">0</span></button>
-      <button class="note-chip" data-note-act="chip" data-chip="teacher" aria-pressed="false"><span aria-hidden="true">★</span> 선생님 수업 <span class="chip-n" data-chip-n="teacher">0</span></button>
-      <button class="note-chip" data-note-act="chip" data-chip="mine" aria-pressed="false">내 메모 <span class="chip-n" data-chip-n="mine">0</span></button>
+      <button class="note-chip" data-note-act="chip" data-chip="teacher" aria-pressed="true"><svg class="ic chip-star" aria-hidden="true"><use href="#ic-star"></use></svg> 선생님 수업 <span class="chip-n" data-chip-n="teacher">0</span></button>
+      <button class="note-chip" data-note-act="chip" data-chip="mine" aria-pressed="false">내 자료 <span class="chip-n" data-chip-n="mine">0</span></button>
     </div>
     <div class="note-cards" id="noteCards"></div>
     <p class="note-empty" id="noteEmpty" hidden></p>`;
@@ -7021,7 +7028,7 @@ function noteMenuHtml(){
 }
 function noteStarBtn(n){
   const on = !!n.isTeacher;
-  return `<button class="note-flag nf-icon" data-note-act="star" data-star-id="${esc(n.id)}" aria-pressed="${on?'true':'false'}" aria-label="선생님 수업 별표"><span class="nf-star" aria-hidden="true">${on?'★':'☆'}</span></button>`;
+  return `<button class="note-flag nf-icon" data-note-act="star" data-star-id="${esc(n.id)}" aria-pressed="${on?'true':'false'}" aria-label="선생님 수업 별표"><svg class="ic nf-star${on?' on':''}" aria-hidden="true"><use href="#ic-star"></use></svg></button>`;
 }
 function noteCardCollapsed(n){
   const wd = weekdayKo(n.date);
@@ -7053,7 +7060,7 @@ function noteCardExpanded(n){
       </div>
       <textarea class="note-field nc-bodyin nr-editbody" data-nr-field="body" rows="6" aria-label="메모 내용">${esc(n.body||'')}</textarea>
       <div class="nr-actions">
-        <button class="note-flag" data-note-act="star" data-star-id="${esc(n.id)}" aria-pressed="${n.isTeacher?'true':'false'}" aria-label="선생님 수업 별표"><span class="nf-star" aria-hidden="true">${n.isTeacher?'★':'☆'}</span><span class="nf-label">선생님 수업</span></button>
+        <button class="note-flag" data-note-act="star" data-star-id="${esc(n.id)}" aria-pressed="${n.isTeacher?'true':'false'}" aria-label="선생님 수업 별표"><svg class="ic nf-star${n.isTeacher?' on':''}" aria-hidden="true"><use href="#ic-star"></use></svg><span class="nf-label">선생님 수업</span></button>
         <button class="nr-btn primary" data-note-act="saveEdit">저장</button>
         <button class="nr-btn" data-note-act="cancelEdit">취소</button>
       </div>
@@ -7089,11 +7096,12 @@ function renderNoteCards(){
   const fEl = document.getElementById('noteFilter');
   const fq = norm(fEl ? fEl.value : '');
   const all = notesSorted();
-  const filt = NST.filter || 'all';
-  const teacherN = all.filter(n => !!n.isTeacher).length;
+  const filt = NST.filter === 'mine' ? 'mine' : 'teacher';
+  const searched = fq ? all.filter(n => norm([n.date, n.title||'', n.body||''].join(' ')).indexOf(fq) >= 0) : all;
+  const teacherN = searched.filter(n => !!n.isTeacher).length;
   const chipBox = document.getElementById('noteChips');
   if(chipBox){
-    const nums = { all:all.length, teacher:teacherN, mine:all.length - teacherN };
+    const nums = { teacher:teacherN, mine:searched.length - teacherN };
     chipBox.querySelectorAll('[data-chip]').forEach(c=>{
       c.setAttribute('aria-pressed', c.dataset.chip === filt ? 'true' : 'false');
     });
@@ -7101,11 +7109,25 @@ function renderNoteCards(){
       s.textContent = String(nums[s.dataset.chipN] != null ? nums[s.dataset.chipN] : 0);
     });
   }
-  let list = fq ? all.filter(n => norm([n.date, n.title||'', n.body||''].join(' ')).indexOf(fq) >= 0) : all;
-  if(filt === 'teacher') list = list.filter(n => !!n.isTeacher);
-  else if(filt === 'mine') list = list.filter(n => !n.isTeacher);
-  if(countEl) countEl.textContent = (fq || filt !== 'all') ? (list.length + ' / ' + all.length + '개') : (all.length + '개');
-  box.innerHTML = list.map(n => n.id === NST.openId ? noteCardExpanded(n) : noteCardCollapsed(n)).join('');
+  const list = searched.filter(n => filt === 'teacher' ? !!n.isTeacher : !n.isTeacher);
+  if(countEl) countEl.textContent = fq ? (list.length + ' / ' + all.length + '개') : (list.length + '개');
+  const groups = [];
+  const byDate = {};
+  list.forEach(n => {
+    const d = n.date || '';
+    if(!byDate[d]){ byDate[d] = { date:d, items:[] }; groups.push(byDate[d]); }
+    byDate[d].items.push(n);
+  });
+  box.innerHTML = groups.map(g => {
+    const wd = weekdayKo(g.date);
+    return `<section class="note-day" data-note-day="${esc(g.date)}">
+      <div class="note-day-head">
+        <h3 class="note-day-date">${esc(g.date)}${wd?`<i>(${wd})</i>`:''}</h3>
+        <span class="note-day-count">${g.items.length}개</span>
+      </div>
+      <div class="note-day-grid">${g.items.map(n => n.id === NST.openId ? noteCardExpanded(n) : noteCardCollapsed(n)).join('')}</div>
+    </section>`;
+  }).join('');
   box.hidden = false;
   if(emptyEl){
     const show = list.length === 0;
@@ -7114,7 +7136,7 @@ function renderNoteCards(){
       if(!all.length) emptyEl.textContent = '아직 수업 메모가 없어요. 위에 오늘 배운 내용을 적어 저장해 보세요.';
       else if(fq) emptyEl.textContent = '조건에 맞는 메모가 없어요. 검색어를 바꿔 보세요.';
       else if(filt === 'teacher') emptyEl.textContent = '선생님 수업으로 표시한 메모가 없어요. 메모의 별표를 누르면 여기에 모여요.';
-      else emptyEl.textContent = '내 메모가 없어요.';
+      else emptyEl.textContent = '내 자료가 없어요.';
     }
   }
 }
@@ -7148,7 +7170,7 @@ function saveCompose(){
   if(bEl) bEl.value = '';
   NST.composeTeacher = false;
   syncComposeStar();
-  if((NST.filter === 'teacher' && !n.isTeacher) || (NST.filter === 'mine' && n.isTeacher)) NST.filter = 'all';
+  NST.filter = n.isTeacher ? 'teacher' : 'mine';
   renderNoteCards();
   showToast('메모를 저장했어요');
 }
@@ -7156,7 +7178,7 @@ function setStarBtn(b, on){
   if(!b) return;
   b.setAttribute('aria-pressed', on ? 'true' : 'false');
   const s = b.querySelector('.nf-star');
-  if(s) s.textContent = on ? '★' : '☆';
+  if(s) s.classList.toggle('on', !!on);
 }
 function syncComposeStar(){
   setStarBtn(document.getElementById('noteTeacherToggle'), !!NST.composeTeacher);
@@ -7268,7 +7290,7 @@ function onNotesClick(e){
     const actId = host ? host.dataset.noteItem : NST.openId;
     if(a === 'star'){ e.stopPropagation(); toggleNoteTeacher(act.dataset.starId || actId); return; }
     if(a === 'composeStar'){ e.stopPropagation(); NST.composeTeacher = !NST.composeTeacher; syncComposeStar(); return; }
-    if(a === 'chip'){ e.stopPropagation(); NST.filter = act.dataset.chip || 'all'; renderNoteCards(); return; }
+    if(a === 'chip'){ e.stopPropagation(); NST.filter = act.dataset.chip === 'mine' ? 'mine' : 'teacher'; renderNoteCards(); return; }
     if(a === 'save') saveCompose();
     else if(a === 'close') closeNote();
     else if(a === 'edit'){ if(actId){ NST.openId = actId; NST.mode = 'edit'; NST.menuId = null; renderNoteCards(); } }
