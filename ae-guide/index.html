@@ -353,11 +353,11 @@
   .note-chip[aria-pressed="true"]{background:var(--key);color:var(--on-key);font-weight:600}
   .note-chip .chip-n{font-variant-numeric:tabular-nums;opacity:.72;font-weight:500}
   .note-chip .chip-star{width:13px;height:13px;fill:currentColor}
-  .note-export{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 13px;border:0;border-radius:999px;background:var(--fill);color:var(--quiet);font:inherit;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer;transition:transform 120ms ease-out,opacity 160ms ease-out}
-  .note-export:active{transform:scale(.97)}
+  .note-export{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 6px;border:0;border-radius:8px;background:none;color:var(--quiet);font:inherit;font-size:12.5px;font-weight:600;white-space:nowrap;cursor:pointer;transition:opacity 160ms ease-out}
+  .note-export:active{opacity:.55}
   .note-export:focus-visible{outline:2px solid var(--key);outline-offset:2px}
   .note-export[hidden]{display:none}
-  .note-export:disabled{opacity:.55;cursor:default;transform:none}
+  .note-export:disabled{opacity:.5;cursor:default}
   /* 공유(읽기 전용) 선생님 메모 표기 */
   .nc-shared{flex:0 0 auto;display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:999px;background:var(--fill);color:var(--quiet);font-size:10.5px;font-weight:600;letter-spacing:.01em;line-height:1;white-space:nowrap}
   .nc-top{display:flex;align-items:center;gap:6px;min-width:0}
