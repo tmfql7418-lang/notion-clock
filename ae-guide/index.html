@@ -3488,13 +3488,90 @@ PV.genRays = function(ctx,t){
   ctx.restore();
 };
 PV.genSweep = function(ctx,t){
-  paint(ctx,'pal'); if(t<=0) return;
-  ctx.save(); ctx.globalAlpha=t; ctx.fillStyle='#1A2347'; ctx.fillRect(0,0,PW,PH); ctx.restore();
-  ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=t;
-  var x = 90 + t*460;
-  ctx.translate(x, 180); ctx.rotate(-0.35);
-  var g=ctx.createLinearGradient(-70,0,70,0); g.addColorStop(0,'rgba(255,255,255,0)'); g.addColorStop(.5,'rgba(255,255,255,0.95)'); g.addColorStop(1,'rgba(255,255,255,0)');
-  ctx.fillStyle=g; ctx.fillRect(-70,-400,140,800); ctx.restore();
+  var bgG = ctx.createLinearGradient(0,0,0,PH);
+  bgG.addColorStop(0,'#151B34');
+  bgG.addColorStop(1,'#1E2748');
+  ctx.fillStyle = bgG;
+  ctx.fillRect(0,0,PW,PH);
+
+  // 글씨만 크게 그린 오프스크린 캔버스에 빛줄기를 클리핑
+  var tc = U.makeCanvas();
+  tc.width = PW; tc.height = PH;
+  var tctx = tc.getContext('2d');
+  tctx.font = '800 132px ' + FF;
+  tctx.textAlign = 'center';
+  tctx.textBaseline = 'middle';
+
+  var txG = tctx.createLinearGradient(0, CY-72, 0, CY+72);
+  txG.addColorStop(0, '#6D86FF');
+  txG.addColorStop(0.5, '#4D67E8');
+  txG.addColorStop(1, '#354BB8');
+  tctx.fillStyle = txG;
+  tctx.fillText('Palette', CX, CY+4);
+
+  // 은은한 윗면 테두리
+  tctx.save();
+  tctx.globalCompositeOperation = 'source-atop';
+  tctx.strokeStyle = 'rgba(210,224,255,0.28)';
+  tctx.lineWidth = 4;
+  tctx.strokeText('Palette', CX, CY+4);
+
+  if(t > 0){
+    var x = 70 + t * 500;
+    tctx.save();
+    tctx.translate(x, CY+4);
+    tctx.rotate(-0.36);
+    var sw = tctx.createLinearGradient(-72,0,72,0);
+    sw.addColorStop(0, 'rgba(255,255,255,0)');
+    sw.addColorStop(0.28, 'rgba(200,225,255,0.35)');
+    sw.addColorStop(0.46, 'rgba(255,255,255,0.98)');
+    sw.addColorStop(0.54, 'rgba(255,255,255,0.98)');
+    sw.addColorStop(0.72, 'rgba(200,225,255,0.35)');
+    sw.addColorStop(1, 'rgba(255,255,255,0)');
+    tctx.fillStyle = sw;
+    tctx.fillRect(-72, -200, 144, 400);
+    // 엣지 하이라이트
+    tctx.fillStyle = 'rgba(255,255,255,0.95)';
+    tctx.fillRect(-3, -200, 6, 400);
+    tctx.restore();
+  }
+  tctx.restore();
+
+  // 본 캔버스에 합성 (미세한 그림자 + 글씨 주변 반짝 글로우)
+  ctx.save();
+  ctx.shadowColor = 'rgba(10,14,32,0.55)';
+  ctx.shadowBlur = 18;
+  ctx.shadowOffsetY = 8;
+  ctx.drawImage(tc, 0, 0);
+  ctx.restore();
+
+  // 글씨 위 반짝이는 별빛 (t>0일 때 빛줄기 중심 부근)
+  if(t > 0.04 && t < 0.96){
+    var sx = 70 + t * 500;
+    var sy = CY - 26;
+    var pulse = Math.sin(clamp((t-0.04)/0.92, 0, 1) * Math.PI);
+    var sz = 16 + pulse * 18;
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.globalCompositeOperation = 'lighter';
+    var gl = ctx.createRadialGradient(0,0,0,0,0,sz*1.8);
+    gl.addColorStop(0, 'rgba(255,255,255,' + (0.85*pulse).toFixed(2) + ')');
+    gl.addColorStop(0.4, 'rgba(180,210,255,' + (0.35*pulse).toFixed(2) + ')');
+    gl.addColorStop(1, 'rgba(120,160,255,0)');
+    ctx.fillStyle = gl;
+    ctx.beginPath(); ctx.arc(0,0,sz*1.8,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,' + (0.95*pulse).toFixed(2) + ')';
+    ctx.beginPath();
+    for(var i=0;i<8;i++){
+      var a = i*Math.PI/4;
+      var r = (i%2===0) ? sz : sz*0.18;
+      if(i===0) ctx.moveTo(Math.cos(a)*r, Math.sin(a)*r);
+      else ctx.lineTo(Math.cos(a)*r, Math.sin(a)*r);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
 };
 PV.genThreads = function(ctx,t){
   paint(ctx,'pal'); if(t<=0) return;
