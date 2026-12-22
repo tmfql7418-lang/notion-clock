@@ -1,6 +1,6 @@
 /* ae-guide 전용 Service Worker — 이 폴더(스코프)만 다룬다.
    network-first : 최신 페이지를 먼저 받고, 오프라인일 때만 캐시로 연다. */
-const CACHE = 'ae-guide-v23';
+const CACHE = 'ae-guide-v24';
 const CORE = ['./', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {

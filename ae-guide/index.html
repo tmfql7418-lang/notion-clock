@@ -6765,33 +6765,26 @@ function replaceRaw(st, hash){
   catch(e){ try{ history.replaceState(st, ''); }catch(e2){} }
 }
 function armHistory(){
-  // A fresh document opens on: the screen hash in the address, else the last
-  // screen saved in localStorage (so closing and reopening lands there too).
+  // A fresh document always opens on the home screen. Whatever screen hash or
+  // saved last screen is left behind (reload on #/notes, PWA relaunch, an old
+  // #/... link) is ignored here; the hash is only followed while navigating
+  // inside the app (back / forward).
+  S.view = 'home'; S.menu = 'file'; S.path = []; S.item = null; S.q = '';
   try{
-    const cur = histState();
-    if(!(cur && cur.ae === NAV_AE)){
-      let restored = parseHash(locHash());
-      if(!restored){ const last = readLast(); if(last) restored = parseHash(last); }
-      if(restored){
-        S.view = restored.view; S.menu = restored.menu; S.path = restored.path.slice();
-        S.item = restored.item; S.q = restored.q || '';
-        const qEl = document.getElementById('q');
-        if(qEl.value !== S.q) qEl.value = S.q;
-        document.getElementById('searchbox').classList.toggle('hasq', !!S.q);
-      }
-    }
+    const qEl = document.getElementById('q');
+    if(qEl && qEl.value) qEl.value = '';
+    document.getElementById('searchbox').classList.remove('hasq');
+    localStorage.removeItem(LAST_KEY);
   }catch(e){}
   // No pushState at load: every pushed entry is made inside a user tap, so
   // the browser's history-manipulation guard never skips them on back.
   replaceRaw({ ae:NAV_AE, anchor:true, snap:snap() }, ANCHOR_HASH);
-  saveLast();
 }
 function applySnap(sn){
   S.view = sn.view; S.menu = sn.menu; S.path = sn.path.slice(); S.item = sn.item; S.q = sn.q || '';
   const qEl = document.getElementById('q');
   if(qEl.value !== S.q) qEl.value = S.q;
   document.getElementById('searchbox').classList.toggle('hasq', !!qEl.value);
-  saveLast();
   render();
 }
 // Record a navigation the user just made. If it simply undoes the last step
@@ -6807,13 +6800,11 @@ function goNav(before){
     return true;
   }
   pushRaw({ ae:NAV_AE, snap:after, prev:before }, hashFor(after));
-  saveLast();
   return true;
 }
 function replaceNav(){
   const cur = histState();
   replaceRaw({ ae:NAV_AE, snap:snap(), prev:(cur && cur.prev) || null }, hashFor(snap()));
-  saveLast();
 }
 let toastTimer = null;
 function showToast(msg){
@@ -6887,9 +6878,9 @@ const countLeaves = n => n.ch ? n.ch.reduce((a,c)=>a+countLeaves(c),0) : 1;
 
 /* ---------- tabs ---------- */
 function renderTabs(){
-  const items = [{key:'home', label:'홈'}, {key:'tools', label:'도구'}]
+  const items = [{key:'notes', label:'수업 메모'}, {key:'home', label:'홈'}, {key:'tools', label:'도구'}]
     .concat(DATA.menus.map(m=>({key:m.id, label:m.en})))
-    .concat([{key:'fav', label:'즐겨찾기'}, {key:'notes', label:'수업 메모'}]);
+    .concat([{key:'fav', label:'즐겨찾기'}]);
   document.getElementById('tabs').innerHTML = items.map(it=>{
     const on = (S.view==='menu' && it.key===S.menu) || (S.view!=='menu' && it.key===S.view);
     return `<button class="tab" role="tab" data-tab="${it.key}" aria-current="${on?'true':'false'}">${esc(it.label)}</button>`;
@@ -7343,10 +7334,8 @@ function refreshStars(){
 }
 
 
-/* ================= 홈 화면 · 마지막 화면 기억 ================= */
-const LAST_KEY = 'ae.last';
-function saveLast(){ try{ localStorage.setItem(LAST_KEY, hashFor(snap())); }catch(e){} }
-function readLast(){ try{ return localStorage.getItem(LAST_KEY); }catch(e){ return null; } }
+/* ================= 홈 화면 ================= */
+const LAST_KEY = 'ae.last';  // only cleared at start; screens no longer restore to it
 
 const SHORTCUT_GROUPS = [
   { title: '효과 다룰 때 (Effects)', items: [
