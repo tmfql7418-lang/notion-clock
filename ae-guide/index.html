@@ -270,6 +270,7 @@
   .note-search::-webkit-search-cancel-button{-webkit-appearance:none}
   .note-count{flex:0 0 auto;font-size:12.5px;color:var(--faint);white-space:nowrap;font-variant-numeric:tabular-nums}
   .note-cards{display:grid;grid-template-columns:1fr;gap:8px}
+  .note-cards[hidden]{display:none}
   @media (min-width:640px){ .note-cards{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px} .nc-body{-webkit-line-clamp:3} }
   .notecard{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:44px;border:0;border-radius:16px;background:var(--card);color:inherit;font:inherit;text-align:left;padding:11px 14px 12px;cursor:pointer;transition:transform 120ms ease-out}
   .notecard:active{transform:scale(.985)}
