@@ -354,6 +354,64 @@
   .note-chip .chip-n{font-variant-numeric:tabular-nums;opacity:.72;font-weight:500}
   .note-chip .chip-star{width:13px;height:13px;fill:currentColor}
 
+  /* ===== 수업 메모 사진 첨부 ===== */
+  .nc-photo-row{display:flex;flex-direction:column;gap:8px;margin-top:8px;min-width:0}
+  .nc-addphoto{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;align-self:flex-start;min-height:44px;padding:0 15px 0 11px;border:0;border-radius:999px;background:var(--fill);color:var(--text);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform 120ms ease-out}
+  .nc-addphoto:active{transform:scale(.97)}
+  .nc-addphoto:focus-within{outline:2px solid var(--key);outline-offset:2px}
+  .nc-addphoto .ic{width:16px;height:16px;stroke-width:2.1}
+  .nc-file{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%);pointer-events:none}
+  .nc-photo-strip{display:flex;flex-wrap:wrap;gap:14px 10px;padding:8px 6px 2px;min-width:0}
+  .nc-photo-strip[hidden]{display:none}
+  .nc-photo-thumb{position:relative;width:74px;height:74px;flex:0 0 auto;border-radius:12px;background:var(--fill)}
+  .nc-photo-thumb img{display:block;width:100%;height:100%;object-fit:cover;border-radius:12px;background:var(--fill);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .nc-photo-x{position:absolute;top:-14px;right:-14px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;border:0;background:transparent;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .nc-photo-x::before{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#1F2227;box-shadow:0 1px 4px rgb(0 0 0/.28)}
+  .nc-photo-x .ic{position:relative;width:14px;height:14px;stroke-width:2.4}
+  .nc-photo-x:active .ic{transform:scale(.9)}
+  .nc-photo-x:focus-visible{outline:2px solid var(--key);outline-offset:2px;border-radius:50%}
+  @media (prefers-color-scheme: dark){ .nc-photo-x{color:#111214} .nc-photo-x::before{background:#F4F5F7} }
+  .nc-photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:100%;margin-top:8px}
+  .nc-photos.n1{grid-template-columns:1fr}
+  .nc-photos.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .nc-photo{position:relative;display:block;overflow:hidden;border-radius:10px;background:var(--fill);aspect-ratio:4/3;min-width:0}
+  .nc-photos.n1 .nc-photo{aspect-ratio:16/10}
+  .nc-photo img{display:block;width:100%;height:100%;object-fit:cover}
+  .nc-photo-more{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(17,18,20,.54);color:#fff;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+  .nc-photo.is-missing::after,.note-photo.is-missing::after,.nc-photo-thumb.is-missing::after{content:"사진 없음";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--faint);background:var(--fill)}
+  .nc-photo.is-missing img,.note-photo.is-missing img,.nc-photo-thumb.is-missing img{opacity:0}
+  .note-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin:12px 0 0;max-width:560px;min-width:0}
+  .note-photos.single{display:block;max-width:560px}
+  .note-photo{position:relative;display:block;width:100%;aspect-ratio:1/1;padding:0;border:0;border-radius:12px;overflow:hidden;background:var(--fill);cursor:zoom-in;-webkit-tap-highlight-color:transparent;transition:transform 120ms ease-out}
+  .note-photo:active{transform:scale(.98)}
+  .note-photo:focus-visible{outline:2px solid var(--key);outline-offset:2px}
+  .note-photo img{display:block;width:100%;height:100%;object-fit:cover;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .note-photos.single .note-photo{display:flex;align-items:flex-start;justify-content:center;width:100%;max-width:100%;height:auto;aspect-ratio:auto;min-height:0;background:transparent;overflow:visible}
+  .note-photos.single .note-photo img{width:auto;height:auto;max-width:100%;max-height:460px;object-fit:contain;border-radius:12px;background:var(--fill)}
+  .note-photos.single .note-photo.is-missing{min-height:120px;border-radius:12px;overflow:hidden;background:var(--fill)}
+  .note-photo.is-missing::after{border-radius:12px}
+  /* 사진 크게 보기(라이트박스) */
+  .photo-lb{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:rgba(10,11,14,.94);padding:calc(56px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+  .photo-lb[hidden]{display:none}
+  .photo-lb-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) 10px 6px 18px;color:#fff;pointer-events:none}
+  .photo-lb-count{font-size:13px;font-weight:600;letter-spacing:.01em;opacity:.86;font-variant-numeric:tabular-nums}
+  .photo-lb-x{pointer-events:auto;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;cursor:pointer}
+  .photo-lb-x:active{transform:scale(.94)}
+  .photo-lb-x:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .photo-lb-stage{width:100%;height:100%;min-width:0;display:flex;align-items:center;justify-content:center}
+  .photo-lb-img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;border-radius:10px;background:#111;box-shadow:0 10px 44px rgba(0,0,0,.5);transition:opacity 140ms ease}
+  .photo-lb-img.loading{opacity:0}
+  .photo-lb-img[hidden]{display:none}
+  .photo-lb-msg{margin:0;color:rgba(255,255,255,.82);font-size:14px;line-height:1.5;text-align:center;padding:0 20px}
+  .photo-lb-msg[hidden]{display:none}
+  .photo-lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;cursor:pointer}
+  .photo-lb-nav:active{transform:translateY(-50%) scale(.94)}
+  .photo-lb-nav:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .photo-lb-nav.prev{left:8px}
+  .photo-lb-nav.next{right:8px}
+  .photo-lb-nav[hidden]{display:none}
+  body.lb-open{overflow:hidden}
+
 </style>
 </head>
 <body>
@@ -363,6 +421,7 @@
   <symbol id="ic-right" viewBox="0 0 24 24"><path d="M9.5 5.5l6.5 6.5-6.5 6.5"/></symbol>
   <symbol id="ic-left" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></symbol>
   <symbol id="ic-star" viewBox="0 0 24 24"><path d="M12 4.4l2.35 4.86 5.25.72-3.83 3.66.94 5.26L12 16.4l-4.71 2.5.94-5.26L4.4 9.98l5.25-.72z"/></symbol>
+  <symbol id="ic-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
 </svg>
 
 <header>
@@ -6947,7 +7006,7 @@ try{
   }
 }catch(e){}
 const noteKey = id => 'ae-note-' + id;
-const NST = { openId:null, mode:'view', menuId:null, filter:'teacher', composeTeacher:false, pressTimer:null, pressId:null, pressX:0, pressY:0, suppressClick:false, suppressTimer:null };
+const NST = { openId:null, mode:'view', menuId:null, filter:'teacher', composeTeacher:false, pressTimer:null, pressId:null, pressX:0, pressY:0, suppressClick:false, suppressTimer:null, composeImages:[], editImages:[], saving:false };
 
 function todayISO(){
   const d = new Date(), p = n => String(n).padStart(2,'0');
@@ -6970,7 +7029,7 @@ function notesSorted(){
   });
 }
 function writeNote(n){
-  try{ localStorage.setItem(noteKey(n.id), JSON.stringify(n)); }catch(e){}
+  try{ localStorage.setItem(noteKey(n.id), JSON.stringify(n)); return true; }catch(e){ return false; }
 }
 function dropNote(id){
   try{ localStorage.removeItem(noteKey(id)); }catch(e){}
@@ -6985,6 +7044,387 @@ function noteMetaText(iso){
     return (d.getMonth()+1) + '월 ' + d.getDate() + '일 ' + p(d.getHours()) + ':' + p(d.getMinutes());
   }catch(e){ return ''; }
 }
+/* ---------- 수업 메모 사진 (IndexedDB에 압축 저장) ---------- */
+const PHOTO_DB = 'ae-guide-photos';
+const PHOTO_STORE = 'photos';
+const PHOTO_MAX = 10;
+const PHOTO_MAX_SIDE = 1280;
+const PHOTO_Q = 0.78;
+const PHOTO_MEM = new Map();
+let photoDbPromise = null;
+let photoIdbDead = false;
+let photoQueue = Promise.resolve();
+
+function photoLsKey(id){ return 'ae-guide-photo-' + id; }
+function newPhotoId(){ return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function noteImages(n){ return n && Array.isArray(n.images) ? n.images : []; }
+
+function idbOpen(){
+  if(photoIdbDead) return Promise.reject(new Error('idb-off'));
+  if(photoDbPromise) return photoDbPromise;
+  const p = new Promise((resolve, reject)=>{
+    let done = false;
+    const fail = (e)=>{ if(done) return; done = true; reject(e || new Error('idb-open')); };
+    const ok = (db)=>{ if(done) return; done = true; resolve(db); };
+    try{
+      if(typeof indexedDB === 'undefined' || !indexedDB){ fail(new Error('no-idb')); return; }
+      const req = indexedDB.open(PHOTO_DB, 1);
+      const timer = setTimeout(()=>fail(new Error('idb-timeout')), 5000);
+      req.onupgradeneeded = ()=>{
+        try{
+          const db = req.result;
+          if(!db.objectStoreNames.contains(PHOTO_STORE)) db.createObjectStore(PHOTO_STORE, { keyPath:'id' });
+        }catch(e){}
+      };
+      req.onsuccess = ()=>{ clearTimeout(timer); ok(req.result); };
+      req.onerror = ()=>{ clearTimeout(timer); fail(req.error); };
+      req.onblocked = ()=>{ clearTimeout(timer); fail(new Error('idb-blocked')); };
+    }catch(e){ fail(e); }
+  });
+  photoDbPromise = p;
+  p.catch(()=>{ photoIdbDead = true; if(photoDbPromise === p) photoDbPromise = null; });
+  return p;
+}
+function idbRun(mode, work){
+  return idbOpen().then(db => new Promise((resolve, reject)=>{
+    let tx = null, result;
+    try{
+      tx = db.transaction(PHOTO_STORE, mode);
+      result = work(tx.objectStore(PHOTO_STORE), tx);
+    }catch(e){ reject(e); return; }
+    tx.oncomplete = ()=>{ resolve(result); };
+    tx.onerror = ()=>{ reject(tx.error || new Error('idb-tx')); };
+    tx.onabort = ()=>{ reject(tx.error || new Error('idb-abort')); };
+  }));
+}
+function idbPhotoGet(id){
+  return new Promise((resolve, reject)=>{
+    let out = null;
+    idbRun('readonly', (store)=>{
+      const rq = store.get(id);
+      rq.onsuccess = ()=>{ out = rq.result || null; };
+      return true;
+    }).then(()=>resolve(out), reject);
+  });
+}
+function idbPhotoPut(rec){ return idbRun('readwrite', (store)=>store.put(rec)); }
+function idbPhotoDelete(id){ return idbRun('readwrite', (store)=>store.delete(id)); }
+
+async function photoGet(id){
+  if(!id) return null;
+  if(PHOTO_MEM.has(id)) return PHOTO_MEM.get(id);
+  let rec = null;
+  try{ rec = await idbPhotoGet(id); }catch(e){ rec = null; }
+  if(!rec){
+    try{ const s = localStorage.getItem(photoLsKey(id)); if(s) rec = { id, data:s }; }catch(e){}
+  }
+  if(rec && rec.data && rec.data.indexOf('data:image') === 0){ PHOTO_MEM.set(id, rec.data); return rec.data; }
+  return null;
+}
+function photoRecompress(dataUrl, maxSide, q, keepAlpha){
+  return new Promise((resolve, reject)=>{
+    const img = new Image();
+    img.onload = ()=>{
+      try{
+        const sw = img.naturalWidth || img.width, sh = img.naturalHeight || img.height;
+        if(!sw || !sh){ reject(new Error('empty')); return; }
+        const sc = Math.min(1, maxSide / Math.max(sw, sh));
+        const cv = document.createElement('canvas');
+        cv.width = Math.max(1, Math.round(sw * sc)); cv.height = Math.max(1, Math.round(sh * sc));
+        const ctx = cv.getContext('2d');
+        if(!keepAlpha){ ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cv.width, cv.height); }
+        ctx.drawImage(img, 0, 0, cv.width, cv.height);
+        const out = keepAlpha ? cv.toDataURL('image/png') : cv.toDataURL('image/jpeg', q);
+        if(!out || out.indexOf('data:image') !== 0 || out.length < 32) reject(new Error('encode')); else resolve(out);
+      }catch(e){ reject(e); }
+    };
+    img.onerror = ()=>reject(new Error('decode'));
+    img.src = dataUrl;
+  });
+}
+async function photoPut(rec){
+  if(!rec || !rec.data) return false;
+  try{
+    await idbPhotoPut(rec);
+    try{ localStorage.removeItem(photoLsKey(rec.id)); }catch(e){}
+    PHOTO_MEM.set(rec.id, rec.data);
+    return true;
+  }catch(e){}
+  // IndexedDB를 쓸 수 없거나 저장에 실패하면: 더 작게 줄인 dataURL을 localStorage에 보관
+  try{
+    let small = rec.data;
+    if(rec.data.length > 160000 || rec.w > 800 || rec.h > 800){
+      try{ small = await photoRecompress(rec.data, 800, 0.62, rec.type === 'image/png'); }catch(e){}
+    }
+    localStorage.setItem(photoLsKey(rec.id), small);
+    PHOTO_MEM.set(rec.id, small);
+    return true;
+  }catch(e){ return false; }
+}
+async function photoDelete(id){
+  if(!id) return;
+  PHOTO_MEM.delete(id);
+  try{ await idbPhotoDelete(id); }catch(e){}
+  try{ localStorage.removeItem(photoLsKey(id)); }catch(e){}
+}
+function photoFromFile(file){
+  return new Promise((resolve, reject)=>{
+    let url = '';
+    try{ url = URL.createObjectURL(file); }catch(e){ reject(e); return; }
+    const img = new Image();
+    img.onload = ()=>{
+      try{
+        const sw = img.naturalWidth || img.width, sh = img.naturalHeight || img.height;
+        if(!sw || !sh){ reject(new Error('empty')); return; }
+        const sc = Math.min(1, PHOTO_MAX_SIDE / Math.max(sw, sh));
+        const w = Math.max(1, Math.round(sw * sc)), h = Math.max(1, Math.round(sh * sc));
+        const cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        const ctx = cv.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        if('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, w, h);
+        let alpha = false;
+        try{
+          const d = ctx.getImageData(0, 0, w, h).data;
+          const step = 4 * Math.max(1, Math.floor((w * h) / 4000));
+          for(let i = 3; i < d.length; i += step){ if(d[i] < 250){ alpha = true; break; } }
+        }catch(e){ alpha = (file.type === 'image/png'); }
+        let type = alpha ? 'image/png' : 'image/jpeg';
+        let data = cv.toDataURL(type, type === 'image/jpeg' ? PHOTO_Q : undefined);
+        if(alpha && (!data || data.length > 1500000)){
+          // 투명 PNG가 너무 크면 흰 배경 JPEG로
+          const cv2 = document.createElement('canvas'); cv2.width = w; cv2.height = h;
+          const c2 = cv2.getContext('2d'); c2.fillStyle = '#ffffff'; c2.fillRect(0, 0, w, h); c2.drawImage(img, 0, 0, w, h);
+          type = 'image/jpeg'; data = cv2.toDataURL('image/jpeg', PHOTO_Q);
+        }
+        if(!data || data.indexOf('data:image') !== 0 || data.length < 32){ reject(new Error('encode')); return; }
+        resolve({ data, w, h, type, name: String(file.name || '사진').slice(0, 80) });
+      }catch(e){ reject(e); return; }
+      finally{ try{ URL.revokeObjectURL(url); }catch(e){} }
+    };
+    img.onerror = ()=>{ try{ URL.revokeObjectURL(url); }catch(e){} reject(new Error('decode')); };
+    img.src = url;
+  });
+}
+function enqueuePhotoFiles(kind, files){
+  photoQueue = photoQueue.then(()=>addDraftPhotos(kind, files)).catch(()=>{});
+  return photoQueue;
+}
+async function addDraftPhotos(kind, files){
+  const list = kind === 'edit' ? NST.editImages : NST.composeImages;
+  if(kind === 'edit' && NST.mode !== 'edit') return;
+  const all = Array.from(files || []);
+  const imgs = all.filter(f => f && ((f.type && f.type.indexOf('image/') === 0) || /\.(png|jpe?g|gif|webp|bmp|avif|heic|heif)$/i.test(f.name || '')));
+  if(!imgs.length){ showToast('사진 파일만 넣을 수 있어요'); return; }
+  const room = PHOTO_MAX - list.length;
+  if(room <= 0){ showToast('사진은 메모당 ' + PHOTO_MAX + '장까지 넣을 수 있어요'); return; }
+  if(imgs.length > room) showToast('사진은 메모당 ' + PHOTO_MAX + '장까지라 ' + room + '장만 더 넣었어요');
+  const picked = imgs.slice(0, room);
+  let failed = 0;
+  for(const f of picked){
+    if(kind === 'edit' && NST.mode !== 'edit') return;
+    try{
+      const p = await photoFromFile(f);
+      p.id = newPhotoId();
+      list.push(p);
+    }catch(e){ failed++; }
+    renderDraftPhotos(kind);
+  }
+  if(failed) showToast(failed + '장은 사진을 읽지 못했어요');
+}
+function draftPhotoHtml(p, kind){
+  const act = kind === 'edit' ? 'removeEditPhoto' : 'removeComposePhoto';
+  const src = p.data ? `src="${esc(p.data)}"` : `data-photo-id="${esc(p.id)}"`;
+  return `<div class="nc-photo-thumb"><img ${src} alt="${esc(p.name || '첨부한 사진')}" draggable="false"><button type="button" class="nc-photo-x" data-note-act="${act}" data-photo-rm="${esc(p.id)}" aria-label="사진 빼기"><svg class="ic" aria-hidden="true"><use href="#ic-x"></use></svg></button></div>`;
+}
+function renderDraftPhotos(kind){
+  if(kind === 'edit'){
+    const strip = document.querySelector('#noteCards [data-photo-strip="edit"]');
+    if(!strip) return;
+    strip.hidden = !NST.editImages.length;
+    strip.innerHTML = NST.editImages.map(p=>draftPhotoHtml(p, 'edit')).join('');
+    hydratePhotos(strip);
+  } else {
+    const strip = document.getElementById('notePhotoStrip');
+    if(!strip) return;
+    strip.hidden = !NST.composeImages.length;
+    strip.innerHTML = NST.composeImages.map(p=>draftPhotoHtml(p, 'compose')).join('');
+    hydratePhotos(strip);
+  }
+}
+function removeDraftPhoto(kind, id){
+  if(!id) return;
+  if(kind === 'edit') NST.editImages = NST.editImages.filter(p=>p.id !== id);
+  else NST.composeImages = NST.composeImages.filter(p=>p.id !== id);
+  renderDraftPhotos(kind);
+}
+function photoMarkMissing(img){
+  img.classList.add('is-missing');
+  const host = img.closest('.nc-photo, .note-photo, .nc-photo-thumb');
+  if(host) host.classList.add('is-missing');
+  try{ img.removeAttribute('data-photo-id'); }catch(e){}
+}
+function hydratePhotos(root){
+  if(!root) return;
+  root.querySelectorAll('img[data-photo-id]').forEach(img=>{
+    if(img.getAttribute('src')) return;
+    const id = img.getAttribute('data-photo-id');
+    if(!id || img.dataset.phState === 'loading') return;
+    const hit = PHOTO_MEM.get(id);
+    if(hit){ img.src = hit; return; }
+    img.dataset.phState = 'loading';
+    photoGet(id).then(data=>{
+      img.dataset.phState = '';
+      if(!document.body.contains(img)) return;
+      if(data) img.src = data; else photoMarkMissing(img);
+    }).catch(()=>{ img.dataset.phState = ''; photoMarkMissing(img); });
+  });
+}
+function noteDimAttrs(im){
+  const w = Number(im.w), h = Number(im.h);
+  return (w > 0 && h > 0) ? ` width="${w}" height="${h}"` : '';
+}
+function notePhotosCollapsedHtml(n){
+  const imgs = noteImages(n);
+  if(!imgs.length) return '';
+  const show = imgs.slice(0, 3);
+  const more = imgs.length - show.length;
+  return `<span class="nc-photos n${show.length}">${show.map((im, i)=>{
+    const last = i === show.length - 1;
+    return `<span class="nc-photo"><img data-photo-id="${esc(im.id)}"${noteDimAttrs(im)} alt="">${last && more > 0 ? `<b class="nc-photo-more">+${more}</b>` : ''}</span>`;
+  }).join('')}</span>`;
+}
+function notePhotosHtml(n){
+  const imgs = noteImages(n);
+  if(!imgs.length) return '';
+  const single = imgs.length === 1;
+  return `<div class="note-photos${single ? ' single' : ''}" data-photo-list>${imgs.map((im, i)=>`<button type="button" class="note-photo" data-note-act="photo" data-photo-id="${esc(im.id)}" data-photo-idx="${i}" aria-label="사진 ${i + 1} 크게 보기"><img data-photo-id="${esc(im.id)}"${noteDimAttrs(im)} alt="${esc(im.name || ('사진 ' + (i + 1)))}" draggable="false"></button>`).join('')}</div>`;
+}
+
+/* ---------- 사진 크게 보기(라이트박스) ---------- */
+const LB = { ids:[], idx:0, token:0, lastFocus:null };
+function ensureLightbox(){
+  if(document.getElementById('photoLb')) return;
+  const el = document.createElement('div');
+  el.className = 'photo-lb';
+  el.id = 'photoLb';
+  el.hidden = true;
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-modal', 'true');
+  el.setAttribute('aria-label', '사진 크게 보기');
+  el.innerHTML = `<div class="photo-lb-top"><span class="photo-lb-count" id="photoLbCount"></span><button type="button" class="photo-lb-x" id="photoLbClose" aria-label="닫기"><svg class="ic" aria-hidden="true"><use href="#ic-x"></use></svg></button></div>
+    <div class="photo-lb-stage" id="photoLbStage"><img class="photo-lb-img" id="photoLbImg" alt="" hidden><p class="photo-lb-msg" id="photoLbMsg" hidden></p></div>
+    <button type="button" class="photo-lb-nav prev" id="photoLbPrev" aria-label="이전 사진"><svg class="ic" aria-hidden="true"><use href="#ic-left"></use></svg></button>
+    <button type="button" class="photo-lb-nav next" id="photoLbNext" aria-label="다음 사진"><svg class="ic" aria-hidden="true"><use href="#ic-right"></use></svg></button>`;
+  document.body.appendChild(el);
+  el.addEventListener('click', e=>{
+    if(e.target.closest('#photoLbClose')){ closeLightbox(); return; }
+    if(e.target.closest('#photoLbPrev')){ stepLightbox(-1); return; }
+    if(e.target.closest('#photoLbNext')){ stepLightbox(1); return; }
+    if(e.target.closest('#photoLbImg')) return;
+    closeLightbox();
+  });
+}
+function openPhotoViewer(noteId, idx){
+  const n = NOTES.find(x=>x.id === noteId);
+  const imgs = n ? noteImages(n) : [];
+  if(!imgs.length) return;
+  ensureLightbox();
+  LB.ids = imgs.map(x=>x.id);
+  LB.idx = Math.max(0, Math.min(imgs.length - 1, idx || 0));
+  LB.lastFocus = document.activeElement;
+  const lb = document.getElementById('photoLb');
+  lb.hidden = false;
+  document.body.classList.add('lb-open');
+  showLightboxPhoto();
+  const x = document.getElementById('photoLbClose');
+  if(x && x.focus){ try{ x.focus({ preventScroll:true }); }catch(e){} }
+}
+function closeLightbox(){
+  const lb = document.getElementById('photoLb');
+  if(!lb || lb.hidden) return;
+  lb.hidden = true;
+  document.body.classList.remove('lb-open');
+  LB.ids = []; LB.token++;
+  const img = document.getElementById('photoLbImg');
+  if(img){ img.hidden = true; img.classList.remove('loading'); img.removeAttribute('src'); }
+  const msg = document.getElementById('photoLbMsg');
+  if(msg){ msg.hidden = true; msg.textContent = ''; }
+  if(LB.lastFocus && document.body.contains(LB.lastFocus) && LB.lastFocus.focus){ try{ LB.lastFocus.focus({ preventScroll:true }); }catch(e){} }
+  LB.lastFocus = null;
+}
+function stepLightbox(d){
+  if(LB.ids.length < 2) return;
+  LB.idx = (LB.idx + d + LB.ids.length) % LB.ids.length;
+  showLightboxPhoto();
+}
+function showLightboxPhoto(){
+  const img = document.getElementById('photoLbImg'), msg = document.getElementById('photoLbMsg');
+  const cnt = document.getElementById('photoLbCount');
+  const prev = document.getElementById('photoLbPrev'), next = document.getElementById('photoLbNext');
+  const id = LB.ids[LB.idx];
+  const multi = LB.ids.length > 1;
+  if(cnt) cnt.textContent = multi ? ((LB.idx + 1) + ' / ' + LB.ids.length) : '';
+  if(prev) prev.hidden = !multi;
+  if(next) next.hidden = !multi;
+  const token = ++LB.token;
+  if(msg){ msg.hidden = true; msg.textContent = ''; }
+  if(img){ img.hidden = true; img.classList.remove('loading'); img.removeAttribute('src'); img.alt = ''; }
+  photoGet(id).then(data=>{
+    if(token !== LB.token) return;
+    if(data && img){
+      img.hidden = false;
+      img.classList.add('loading');
+      img.onload = ()=>{ img.classList.remove('loading'); };
+      img.src = data;
+    } else if(msg){
+      msg.hidden = false; msg.textContent = '사진을 불러올 수 없어요';
+    }
+  }).catch(()=>{
+    if(token !== LB.token) return;
+    if(msg){ msg.hidden = false; msg.textContent = '사진을 불러올 수 없어요'; }
+  });
+}
+function onLightboxKey(e){
+  const lb = document.getElementById('photoLb');
+  if(!lb || lb.hidden) return;
+  if(e.key === 'Escape'){ e.preventDefault(); closeLightbox(); }
+  else if(e.key === 'ArrowLeft'){ stepLightbox(-1); }
+  else if(e.key === 'ArrowRight'){ stepLightbox(1); }
+}
+function onNotesChange(e){
+  const t = e.target;
+  if(!t || !t.classList || !t.classList.contains('nc-file')) return;
+  const holder = t.closest('[data-photo-add]');
+  const kind = holder && holder.dataset.photoAdd === 'edit' ? 'edit' : 'compose';
+  const files = t.files ? Array.from(t.files) : [];
+  try{ t.value = ''; }catch(err){}
+  if(files.length) enqueuePhotoFiles(kind, files);
+}
+function onNotesPaste(e){
+  if(S.view !== 'notes') return;
+  const t = e.target;
+  if(!t || !t.closest) return;
+  let kind = null;
+  if(t.closest('.note-compose')) kind = 'compose';
+  else if(t.closest('.noteitem.is-editing')) kind = 'edit';
+  if(!kind) return;
+  const dt = e.clipboardData;
+  if(!dt || !dt.items) return;
+  const files = [];
+  for(let i = 0; i < dt.items.length; i++){
+    const it = dt.items[i];
+    if(it && it.kind === 'file' && /^image\//.test(it.type || '')){
+      const f = it.getAsFile();
+      if(f) files.push(f);
+    }
+  }
+  if(!files.length) return;
+  e.preventDefault();
+  enqueuePhotoFiles(kind, files);
+}
+
 function ensureNotesDom(){
   const el = document.getElementById('notes');
   if(!el || el.dataset.built === '1') return el;
@@ -6996,6 +7436,10 @@ function ensureNotesDom(){
         <input class="note-field nc-titlein" id="noteTitle" type="text" maxlength="80" autocomplete="off" placeholder="제목 (선택) · 예: 키프레임 기초" aria-label="메모 제목">
       </div>
       <textarea class="note-field nc-bodyin" id="noteBody" rows="2" placeholder="수업에서 배운 내용을 적어 보세요" aria-label="메모 내용"></textarea>
+      <div class="nc-photo-row">
+        <div class="nc-photo-strip" id="notePhotoStrip" data-photo-strip="compose" hidden></div>
+        <label class="nc-addphoto" data-photo-add="compose"><svg class="ic" aria-hidden="true"><use href="#ic-plus"></use></svg>사진 추가<input class="nc-file" type="file" accept="image/*" multiple aria-label="사진 추가"></label>
+      </div>
       <div class="nc-subrow">
         <button class="note-flag" id="noteTeacherToggle" data-note-act="composeStar" aria-pressed="false" aria-label="선생님 수업 별표"><svg class="ic nf-star" aria-hidden="true"><use href="#ic-star"></use></svg><span class="nf-label">선생님 수업</span></button>
         <span class="nc-hint">Ctrl+Enter로도 저장돼요</span>
@@ -7017,7 +7461,7 @@ function ensureNotesDom(){
 function renderNotes(){
   const el = ensureNotesDom();
   if(!el) return;
-  if(NST.openId && !NOTES.some(n=>n.id===NST.openId)){ NST.openId = null; NST.mode = 'view'; }
+  if(NST.openId && !NOTES.some(n=>n.id===NST.openId)){ NST.openId = null; NST.mode = 'view'; NST.editImages = []; }
   renderNoteCards();
 }
 function noteMenuHtml(){
@@ -7036,6 +7480,7 @@ function noteCardCollapsed(n){
       <span class="nc-date">${esc(n.date)}${wd?` <i>${wd}</i>`:''}</span>
       ${n.title ? `<span class="nc-title">${esc(n.title)}</span>` : ''}
       ${n.body ? `<span class="nc-body">${esc(n.body)}</span>` : ''}
+      ${notePhotosCollapsedHtml(n)}
     </button>`;
   const row = `<div class="notecard-row">${btn}${noteStarBtn(n)}</div>`;
   if(NST.menuId !== n.id) return row;
@@ -7059,6 +7504,10 @@ function noteCardExpanded(n){
         <input class="note-field nc-titlein" data-nr-field="title" type="text" maxlength="80" autocomplete="off" placeholder="제목 (선택)" value="${esc(n.title||'')}" aria-label="메모 제목">
       </div>
       <textarea class="note-field nc-bodyin nr-editbody" data-nr-field="body" rows="6" aria-label="메모 내용">${esc(n.body||'')}</textarea>
+      <div class="nc-photo-row">
+        <div class="nc-photo-strip" data-photo-strip="edit" hidden></div>
+        <label class="nc-addphoto" data-photo-add="edit"><svg class="ic" aria-hidden="true"><use href="#ic-plus"></use></svg>사진 추가<input class="nc-file" type="file" accept="image/*" multiple aria-label="사진 추가"></label>
+      </div>
       <div class="nr-actions">
         <button class="note-flag" data-note-act="star" data-star-id="${esc(n.id)}" aria-pressed="${n.isTeacher?'true':'false'}" aria-label="선생님 수업 별표"><svg class="ic nf-star${n.isTeacher?' on':''}" aria-hidden="true"><use href="#ic-star"></use></svg><span class="nf-label">선생님 수업</span></button>
         <button class="nr-btn primary" data-note-act="saveEdit">저장</button>
@@ -7084,6 +7533,7 @@ function noteCardExpanded(n){
     <div class="note-panel" id="notePanel-${esc(n.id)}">
       ${n.title ? `<h2 class="nr-title">${esc(n.title)}</h2>` : ''}
       ${n.body ? `<p class="nr-body">${esc(n.body)}</p>` : ''}
+      ${notePhotosHtml(n)}
       ${actions}
     </div>
   </article>`;
@@ -7129,6 +7579,8 @@ function renderNoteCards(){
     </section>`;
   }).join('');
   box.hidden = false;
+  hydratePhotos(box);
+  if(NST.mode === 'edit' && NST.openId) renderDraftPhotos('edit');
   if(emptyEl){
     const show = list.length === 0;
     emptyEl.hidden = !show;
@@ -7143,7 +7595,7 @@ function renderNoteCards(){
 function openNote(id){
   if(!NOTES.some(n=>n.id===id)) return;
   if(NST.openId === id){ closeNote(); return; }
-  NST.openId = id; NST.mode = 'view'; NST.menuId = null;
+  NST.openId = id; NST.mode = 'view'; NST.menuId = null; NST.editImages = [];
   renderNoteCards();
   const item = document.querySelector('#noteCards .noteitem.is-open');
   if(item){
@@ -7152,27 +7604,56 @@ function openNote(id){
   }
 }
 function closeNote(){
-  NST.openId = null; NST.mode = 'view'; NST.menuId = null;
+  NST.openId = null; NST.mode = 'view'; NST.menuId = null; NST.editImages = [];
   renderNoteCards();
 }
-function saveCompose(){
+async function saveCompose(){
+  if(NST.saving) return;
   const dEl = document.getElementById('noteDate');
   const tEl = document.getElementById('noteTitle');
   const bEl = document.getElementById('noteBody');
   const date = (dEl && dEl.value) || todayISO();
   const title = (tEl ? tEl.value : '').trim();
   const body = (bEl ? bEl.value : '').trim();
-  if(!title && !body){ showToast('메모 내용을 적어 주세요'); if(bEl) bEl.focus(); return; }
-  const n = { id:newNoteId(), date, title, body, isTeacher:!!NST.composeTeacher, updatedAt:new Date().toISOString() };
+  const drafts = NST.composeImages.slice();
+  if(!title && !body && !drafts.length){ showToast('메모 내용이나 사진을 넣어 주세요'); if(bEl) bEl.focus(); return; }
+  NST.saving = true;
+  let n = null;
+  try{
+    let imgs = [];
+    if(drafts.length){
+      const stored = [];
+      let bad = 0;
+      for(const p of drafts){
+        const ok = await photoPut({ id:p.id, name:p.name || '사진', w:p.w, h:p.h, type:p.type || 'image/jpeg', data:p.data, createdAt:new Date().toISOString() });
+        if(ok) stored.push({ id:p.id, name:p.name || '사진', w:p.w, h:p.h });
+        else bad++;
+      }
+      if(bad){
+        for(const s of stored) await photoDelete(s.id);
+        showToast((bad === drafts.length ? '사진을' : bad + '장의 사진을') + ' 저장하지 못했어요. 공간을 비우거나 사진을 빼고 다시 시도해 주세요');
+        return;
+      }
+      imgs = stored;
+    }
+    n = { id:newNoteId(), date, title, body, isTeacher:!!NST.composeTeacher, updatedAt:new Date().toISOString() };
+    if(imgs.length) n.images = imgs;
+    if(!writeNote(n)){
+      for(const s of imgs) await photoDelete(s.id);
+      showToast('메모를 저장하지 못했어요. 저장 공간을 확인해 주세요');
+      return;
+    }
+  } finally { NST.saving = false; }
   NOTES.push(n);
-  writeNote(n);
   if(tEl) tEl.value = '';
   if(bEl) bEl.value = '';
   NST.composeTeacher = false;
+  NST.composeImages = [];
   syncComposeStar();
+  renderDraftPhotos('compose');
   NST.filter = n.isTeacher ? 'teacher' : 'mine';
   renderNoteCards();
-  showToast('메모를 저장했어요');
+  showToast(n.images ? '사진 ' + n.images.length + '장과 함께 메모를 저장했어요' : '메모를 저장했어요');
 }
 function setStarBtn(b, on){
   if(!b) return;
@@ -7196,7 +7677,8 @@ function toggleNoteTeacher(id){
   }
   renderNoteCards();
 }
-function saveEdit(){
+async function saveEdit(){
+  if(NST.saving) return;
   const box = document.querySelector('#noteCards .noteitem.is-open');
   const n = NOTES.find(x=>x.id===NST.openId);
   if(!box || !n) return;
@@ -7206,9 +7688,42 @@ function saveEdit(){
   const date = (dEl && dEl.value) || n.date;
   const title = (tEl ? tEl.value : '').trim();
   const body = (bEl ? bEl.value : '').trim();
-  if(!title && !body){ showToast('메모 내용을 적어 주세요'); if(bEl) bEl.focus(); return; }
-  n.date = date; n.title = title; n.body = body; n.updatedAt = new Date().toISOString();
-  writeNote(n);
+  const drafts = NST.editImages.slice();
+  if(!title && !body && !drafts.length){ showToast('메모 내용이나 사진을 넣어 주세요'); if(bEl) bEl.focus(); return; }
+  NST.saving = true;
+  try{
+    const oldImgs = noteImages(n);
+    const oldIds = new Set(oldImgs.map(x=>x.id));
+    const draftIds = new Set(drafts.map(x=>x.id));
+    const removed = oldImgs.filter(x=>!draftIds.has(x.id)).map(x=>x.id);
+    const added = drafts.filter(x=>!oldIds.has(x.id));
+    const stored = [];
+    let bad = 0;
+    for(const p of added){
+      const ok = await photoPut({ id:p.id, name:p.name || '사진', w:p.w, h:p.h, type:p.type || 'image/jpeg', data:p.data, createdAt:new Date().toISOString() });
+      if(ok) stored.push(p.id); else bad++;
+    }
+    if(bad){
+      for(const id of stored) await photoDelete(id);
+      showToast('사진을 저장하지 못했어요. 공간을 비우거나 사진을 빼고 다시 시도해 주세요');
+      return;
+    }
+    const hadImages = Object.prototype.hasOwnProperty.call(n, 'images');
+    const prevImages = n.images;
+    const prev = { date:n.date, title:n.title, body:n.body, updatedAt:n.updatedAt };
+    const newImgs = drafts.map(p=>({ id:p.id, name:p.name || '사진', w:p.w, h:p.h }));
+    n.date = date; n.title = title; n.body = body; n.updatedAt = new Date().toISOString();
+    if(newImgs.length) n.images = newImgs; else delete n.images;
+    if(!writeNote(n)){
+      n.date = prev.date; n.title = prev.title; n.body = prev.body; n.updatedAt = prev.updatedAt;
+      if(hadImages) n.images = prevImages; else delete n.images;
+      for(const id of stored) await photoDelete(id);
+      showToast('메모를 저장하지 못했어요. 저장 공간을 확인해 주세요');
+      return;
+    }
+    for(const id of removed) photoDelete(id);
+  } finally { NST.saving = false; }
+  NST.editImages = [];
   NST.mode = 'view';
   renderNoteCards();
   showToast('메모를 수정했어요');
@@ -7216,8 +7731,11 @@ function saveEdit(){
 function confirmDelete(){
   const id = NST.openId;
   if(!id) return;
+  const n = NOTES.find(x=>x.id===id);
+  const ids = n ? noteImages(n).map(x=>x.id) : [];
   dropNote(id);
-  NST.openId = null; NST.mode = 'view'; NST.menuId = null;
+  ids.forEach(pid => { photoDelete(pid); });
+  NST.openId = null; NST.mode = 'view'; NST.menuId = null; NST.editImages = [];
   renderNoteCards();
   showToast('메모를 삭제했어요');
 }
@@ -7241,7 +7759,7 @@ function onNotesPointerDown(e){
   if(NST.suppressTimer){ clearTimeout(NST.suppressTimer); NST.suppressTimer = null; }
   NST.suppressClick = false;
   if(e.pointerType === 'mouse' && e.button !== 0) return;
-  if(e.target.closest('[data-note-act], input, textarea, select, a, label')) return;
+  if(e.target.closest('[data-note-act], input, textarea, select, a, label, .note-photos, .nc-photo-row')) return;
   const card = e.target.closest('[data-note-item], [data-note]');
   if(!card) return;
   if(card.classList && card.classList.contains('is-editing')) return;
@@ -7265,9 +7783,10 @@ function onNotesPointerEnd(){
   if(NST.suppressClick && !NST.suppressTimer) scheduleSuppressClear(350);
 }
 function onNotesContextMenu(e){
-  if(e.target.closest('[data-note-act], input, textarea, select, a, label')) return;
+  if(e.target.closest('[data-note-act], input, textarea, select, a, label, .note-photos, .nc-photo-row')) return;
   const card = e.target.closest('[data-note-item], [data-note]');
   if(!card) return;
+  if(card.classList && card.classList.contains('is-editing')) return;
   const id = card.dataset.noteItem || card.dataset.note;
   if(!id) return;
   e.preventDefault();
@@ -7277,7 +7796,7 @@ function onNotesContextMenu(e){
 }
 function onDocClickForNotes(e){
   if(!NST.menuId) return;
-  if(e.target && e.target.closest && e.target.closest('#notes')) return;
+  if(e.target && e.target.closest && (e.target.closest('#notes') || e.target.closest('#photoLb'))) return;
   NST.menuId = null;
   renderNoteCards();
 }
@@ -7291,10 +7810,13 @@ function onNotesClick(e){
     if(a === 'star'){ e.stopPropagation(); toggleNoteTeacher(act.dataset.starId || actId); return; }
     if(a === 'composeStar'){ e.stopPropagation(); NST.composeTeacher = !NST.composeTeacher; syncComposeStar(); return; }
     if(a === 'chip'){ e.stopPropagation(); NST.filter = act.dataset.chip === 'mine' ? 'mine' : 'teacher'; renderNoteCards(); return; }
+    if(a === 'photo'){ e.stopPropagation(); openPhotoViewer(actId, Number(act.dataset.photoIdx) || 0); return; }
+    if(a === 'removeComposePhoto'){ e.stopPropagation(); removeDraftPhoto('compose', act.dataset.photoRm); return; }
+    if(a === 'removeEditPhoto'){ e.stopPropagation(); removeDraftPhoto('edit', act.dataset.photoRm); return; }
     if(a === 'save') saveCompose();
     else if(a === 'close') closeNote();
-    else if(a === 'edit'){ if(actId){ NST.openId = actId; NST.mode = 'edit'; NST.menuId = null; renderNoteCards(); } }
-    else if(a === 'cancelEdit'){ NST.mode = 'view'; renderNoteCards(); }
+    else if(a === 'edit'){ if(actId){ const n = NOTES.find(x=>x.id===actId); NST.openId = actId; NST.mode = 'edit'; NST.menuId = null; NST.editImages = n ? noteImages(n).map(x=>({ id:x.id, name:x.name, w:x.w, h:x.h, existing:true })) : []; renderNoteCards(); } }
+    else if(a === 'cancelEdit'){ NST.mode = 'view'; NST.editImages = []; renderNoteCards(); }
     else if(a === 'saveEdit') saveEdit();
     else if(a === 'askDel'){ if(actId){ NST.openId = actId; NST.mode = 'confirm'; NST.menuId = null; renderNoteCards(); } }
     else if(a === 'cancelDel'){ NST.mode = 'view'; renderNoteCards(); }
@@ -8216,6 +8738,9 @@ if(notesRoot){
   notesRoot.addEventListener('keydown', onNotesKeydown);
   notesRoot.addEventListener('pointerdown', onNotesPointerDown);
   notesRoot.addEventListener('contextmenu', onNotesContextMenu);
+  notesRoot.addEventListener('change', onNotesChange);
+  notesRoot.addEventListener('paste', onNotesPaste);
+  document.addEventListener('keydown', onLightboxKey);
   document.addEventListener('pointermove', onNotesPointerMove, { passive:true });
   document.addEventListener('pointerup', onNotesPointerEnd, { passive:true });
   document.addEventListener('pointercancel', onNotesPointerEnd, { passive:true });
