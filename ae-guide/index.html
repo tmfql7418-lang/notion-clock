@@ -1072,9 +1072,9 @@ PV.split = function(ctx,t,o){
     ctx.beginPath(); ctx.moveTo(P.x-7,P.y); ctx.lineTo(P.x+7,P.y); ctx.moveTo(P.x,P.y-7); ctx.lineTo(P.x,P.y+7); ctx.stroke();
     ctx.restore();
     ctx.beginPath(); ctx.arc(P.x,P.y,2.4,0,Math.PI*2); ctx.fillStyle='#E24B7C'; ctx.fill();
-    ctx.save(); ctx.font='800 15px '+FF; var tw = Math.ceil(ctx.measureText(label).width) + 18; ctx.restore();
-    fillRR(ctx, P.x-tw/2, P.y+16, tw, 24, 12, 'rgba(22,30,66,0.9)', 'rgba(255,255,255,0.8)', 1.2);
-    txt(ctx, label, P.x, P.y+28.5, 15, '#FFFFFF', 800);
+    ctx.save(); ctx.font='800 17px '+FF; var tw = Math.ceil(ctx.measureText(label).width) + 20; ctx.restore();
+    fillRR(ctx, P.x-tw/2, P.y+16, tw, 27, 13.5, 'rgba(22,30,66,0.9)', 'rgba(255,255,255,0.8)', 1.2);
+    txt(ctx, label, P.x, P.y+30, 17, '#FFFFFF', 800);
   }
   marker(A, 'Point A');
   marker(B, 'Point B');
