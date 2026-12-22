@@ -3537,41 +3537,13 @@ PV.genSweep = function(ctx,t){
   }
   tctx.restore();
 
-  // 본 캔버스에 합성 (미세한 그림자 + 글씨 주변 반짝 글로우)
+  // 본 캔버스에 합성 (미세한 그림자)
   ctx.save();
   ctx.shadowColor = 'rgba(10,14,32,0.55)';
   ctx.shadowBlur = 18;
   ctx.shadowOffsetY = 8;
   ctx.drawImage(tc, 0, 0);
   ctx.restore();
-
-  // 글씨 위 반짝이는 별빛 (t>0일 때 빛줄기 중심 부근)
-  if(t > 0.04 && t < 0.96){
-    var sx = 70 + t * 500;
-    var sy = CY - 26;
-    var pulse = Math.sin(clamp((t-0.04)/0.92, 0, 1) * Math.PI);
-    var sz = 16 + pulse * 18;
-    ctx.save();
-    ctx.translate(sx, sy);
-    ctx.globalCompositeOperation = 'lighter';
-    var gl = ctx.createRadialGradient(0,0,0,0,0,sz*1.8);
-    gl.addColorStop(0, 'rgba(255,255,255,' + (0.85*pulse).toFixed(2) + ')');
-    gl.addColorStop(0.4, 'rgba(180,210,255,' + (0.35*pulse).toFixed(2) + ')');
-    gl.addColorStop(1, 'rgba(120,160,255,0)');
-    ctx.fillStyle = gl;
-    ctx.beginPath(); ctx.arc(0,0,sz*1.8,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,' + (0.95*pulse).toFixed(2) + ')';
-    ctx.beginPath();
-    for(var i=0;i<8;i++){
-      var a = i*Math.PI/4;
-      var r = (i%2===0) ? sz : sz*0.18;
-      if(i===0) ctx.moveTo(Math.cos(a)*r, Math.sin(a)*r);
-      else ctx.lineTo(Math.cos(a)*r, Math.sin(a)*r);
-    }
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-  }
 };
 PV.genThreads = function(ctx,t){
   paint(ctx,'pal'); if(t<=0) return;
