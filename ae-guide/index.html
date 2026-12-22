@@ -248,6 +248,64 @@
     .wrap.home-mode #list{max-width:760px;margin:0 auto;width:100%}
   }
 
+  /* ===== 수업 메모 (날짜별 필기) ===== */
+  .wrap.notes-mode{grid-template-columns:minmax(0,1fr)}
+  .wrap.notes-mode #detail{display:none}
+  .note-compose{background:var(--card);border-radius:18px;padding:12px 14px;margin:8px 0 0}
+  .nc-formrow{display:flex;gap:8px}
+  .note-field{min-height:44px;border:0;border-radius:12px;background:var(--fill);color:var(--text);font:inherit;font-size:15px;padding:0 12px;outline:none;min-width:0}
+  .note-field::placeholder{color:var(--faint)}
+  .note-field:focus{box-shadow:inset 0 0 0 2px var(--key)}
+  .nc-datein{flex:0 0 auto;width:150px;padding:0 8px 0 12px;font-variant-numeric:tabular-nums}
+  .nc-titlein{flex:1;min-width:0}
+  .nc-bodyin{display:block;width:100%;margin-top:8px;min-height:64px;padding:9px 12px;line-height:1.5;resize:vertical}
+  .nc-subrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+  .nc-hint{font-size:12px;color:var(--faint)}
+  @media (max-width:480px){ .nc-hint{display:none} .nc-subrow{justify-content:flex-end} }
+  .note-save{flex:0 0 auto;min-height:44px;padding:0 20px;border:0;border-radius:999px;background:var(--key);color:var(--on-key);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;transition:transform 120ms ease-out}
+  .note-save:active{transform:scale(.97)}
+  .note-save:focus-visible{outline:2px solid var(--key);outline-offset:2px}
+  .note-tools{display:flex;align-items:center;gap:10px;margin:12px 0 8px}
+  .note-search{flex:1;min-width:0;font-size:14px}
+  .note-search::-webkit-search-cancel-button{-webkit-appearance:none}
+  .note-count{flex:0 0 auto;font-size:12.5px;color:var(--faint);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .note-cards{display:grid;grid-template-columns:1fr;gap:8px}
+  @media (min-width:640px){ .note-cards{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px} .nc-body{-webkit-line-clamp:3} }
+  .notecard{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:44px;border:0;border-radius:16px;background:var(--card);color:inherit;font:inherit;text-align:left;padding:11px 14px 12px;cursor:pointer;transition:transform 120ms ease-out}
+  .notecard:active{transform:scale(.985)}
+  .notecard:focus-visible{outline:2px solid var(--key);outline-offset:2px}
+  .nc-date{font-size:13.5px;font-weight:700;letter-spacing:-0.01em;line-height:1.3;font-variant-numeric:tabular-nums}
+  .nc-date i{font-style:normal;font-weight:600;color:var(--quiet);margin-left:1px}
+  .nc-title{font-size:14.5px;font-weight:600;line-height:1.35;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .nc-body{font-size:13px;line-height:1.45;color:var(--quiet);max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:pre-line}
+  .note-empty{margin:14px 2px;color:var(--quiet);font-size:14px;line-height:1.6}
+  .note-reader{padding:14px 16px 16px;margin:0 0 4px;max-width:760px}
+  .nr-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+  .nr-datetop{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .nr-datetop .nc-date{font-size:15px}
+  .nr-meta{font-size:12px;color:var(--faint)}
+  .nr-x{flex:0 0 auto;width:44px;height:44px;margin:-8px -10px 0 0;display:flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:none;color:var(--quiet);padding:0;cursor:pointer}
+  .nr-x:active{transform:scale(.94)}
+  .nr-title{margin:8px 0 0;font-size:19px;line-height:1.3;letter-spacing:-0.02em;text-wrap:balance}
+  .nr-body{margin:10px 0 0;font-size:15px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+  .nr-actions{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+  .nr-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:var(--fill);color:var(--text);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:transform 120ms ease-out}
+  .nr-btn:active{transform:scale(.97)}
+  .nr-btn:focus-visible{outline:2px solid var(--key);outline-offset:2px}
+  .nr-btn.primary{background:var(--key);color:var(--on-key)}
+  .nr-btn.danger{background:#D93A3F;color:#fff}
+  .nr-btn.danger-soft{color:#C7343A}
+  @media (prefers-color-scheme: dark){
+    .nr-btn.danger{background:#FF8A8A;color:#1B1D22}
+    .nr-btn.danger-soft{color:#FF9D9D}
+  }
+  .nr-confirm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0 0;padding:10px 12px;border-radius:14px;background:var(--fill)}
+  .nr-confirm span{flex:1;min-width:140px;font-size:13.5px;line-height:1.45;color:var(--text)}
+  .nr-actions-top{display:flex;align-items:center;gap:4px;margin:0 0 8px}
+  .nr-actions-top .back{margin-left:-8px}
+  .nr-kicker{font-size:14px;font-weight:600;color:var(--text)}
+  .nr-editbody{display:block;width:100%;margin-top:8px;min-height:150px;padding:10px 12px;line-height:1.55;resize:vertical}
+
 </style>
 </head>
 <body>
@@ -286,6 +344,7 @@
       <p class="lede" id="lede"></p>
       <div class="rows" id="rows"></div>
       <div id="home" hidden></div>
+      <div id="notes" hidden></div>
       <p class="empty" id="empty" hidden></p>
       <p class="foot" id="foot"></p>
     </section>
@@ -6049,7 +6108,7 @@ function parseHash(h){
         if(!next) return null;
         node = next;
       }
-    } else if(seg[0] === 'fav' || seg[0] === 'tools' || seg[0] === 'home'){
+    } else if(seg[0] === 'fav' || seg[0] === 'tools' || seg[0] === 'home' || seg[0] === 'notes'){
       if(seg.length > 1) return null;
       sn = { view:seg[0], menu:S.menu, path:[], item:null, q:q };
     } else {
@@ -6219,11 +6278,256 @@ const countLeaves = n => n.ch ? n.ch.reduce((a,c)=>a+countLeaves(c),0) : 1;
 function renderTabs(){
   const items = [{key:'home', label:'홈'}, {key:'tools', label:'도구'}]
     .concat(DATA.menus.map(m=>({key:m.id, label:m.en})))
-    .concat([{key:'fav', label:'즐겨찾기'}]);
+    .concat([{key:'fav', label:'즐겨찾기'}, {key:'notes', label:'수업 메모'}]);
   document.getElementById('tabs').innerHTML = items.map(it=>{
     const on = (S.view==='menu' && it.key===S.menu) || (S.view!=='menu' && it.key===S.view);
     return `<button class="tab" role="tab" data-tab="${it.key}" aria-current="${on?'true':'false'}">${esc(it.label)}</button>`;
   }).join('');
+}
+
+/* ================= 수업 메모 (날짜별 필기) ================= */
+const NOTES = [];
+try{
+  for(let i=0;i<localStorage.length;i++){
+    const key = localStorage.key(i);
+    if(!key || key.indexOf('ae-note-') !== 0) continue;
+    try{
+      const o = JSON.parse(localStorage.getItem(key));
+      if(o && o.id && o.date && key === 'ae-note-' + o.id) NOTES.push(o);
+    }catch(e){}
+  }
+}catch(e){}
+const noteKey = id => 'ae-note-' + id;
+const NST = { openId:null, mode:'view' };
+
+function todayISO(){
+  const d = new Date(), p = n => String(n).padStart(2,'0');
+  return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate());
+}
+function weekdayKo(iso){
+  const p = String(iso||'').split('-');
+  if(p.length !== 3) return '';
+  const d = new Date(Number(p[0]), Number(p[1])-1, Number(p[2]));
+  if(isNaN(d.getTime())) return '';
+  return ['일','월','화','수','목','금','토'][d.getDay()];
+}
+function newNoteId(){
+  return 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+}
+function notesSorted(){
+  return NOTES.slice().sort((a,b)=>{
+    if(a.date !== b.date) return a.date < b.date ? 1 : -1;
+    return String(b.updatedAt||'').localeCompare(String(a.updatedAt||''));
+  });
+}
+function writeNote(n){
+  try{ localStorage.setItem(noteKey(n.id), JSON.stringify(n)); }catch(e){}
+}
+function dropNote(id){
+  try{ localStorage.removeItem(noteKey(id)); }catch(e){}
+  const i = NOTES.findIndex(n=>n.id===id);
+  if(i >= 0) NOTES.splice(i,1);
+}
+function noteMetaText(iso){
+  try{
+    const d = new Date(iso);
+    if(isNaN(d.getTime())) return '';
+    const p = n => String(n).padStart(2,'0');
+    return (d.getMonth()+1) + '월 ' + d.getDate() + '일 ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }catch(e){ return ''; }
+}
+function ensureNotesDom(){
+  const el = document.getElementById('notes');
+  if(!el || el.dataset.built === '1') return el;
+  el.dataset.built = '1';
+  el.innerHTML = `
+    <div class="note-compose">
+      <div class="nc-formrow">
+        <input class="note-field nc-datein" id="noteDate" type="date" value="${todayISO()}" aria-label="메모 날짜">
+        <input class="note-field nc-titlein" id="noteTitle" type="text" maxlength="80" autocomplete="off" placeholder="제목 (선택) · 예: 키프레임 기초" aria-label="메모 제목">
+      </div>
+      <textarea class="note-field nc-bodyin" id="noteBody" rows="2" placeholder="수업에서 배운 내용을 적어 보세요" aria-label="메모 내용"></textarea>
+      <div class="nc-subrow">
+        <span class="nc-hint">Ctrl+Enter로도 저장돼요</span>
+        <button class="note-save" data-note-act="save">저장</button>
+      </div>
+    </div>
+    <div class="note-tools">
+      <input class="note-field note-search" id="noteFilter" type="search" autocomplete="off" placeholder="날짜·제목·내용으로 찾기" aria-label="메모 찾기">
+      <span class="note-count" id="noteCount"></span>
+    </div>
+    <div class="note-cards" id="noteCards"></div>
+    <p class="note-empty" id="noteEmpty" hidden></p>
+    <section class="card note-reader" id="noteReader" hidden></section>`;
+  return el;
+}
+function renderNotes(){
+  const el = ensureNotesDom();
+  if(!el) return;
+  if(NST.openId && !NOTES.some(n=>n.id===NST.openId)){ NST.openId = null; NST.mode = 'view'; }
+  renderNoteCards();
+  renderNoteReader();
+}
+function renderNoteCards(){
+  const box = document.getElementById('noteCards');
+  const emptyEl = document.getElementById('noteEmpty');
+  const countEl = document.getElementById('noteCount');
+  if(!box) return;
+  const fEl = document.getElementById('noteFilter');
+  const fq = norm(fEl ? fEl.value : '');
+  const all = notesSorted();
+  const list = fq ? all.filter(n => norm([n.date, n.title||'', n.body||''].join(' ')).indexOf(fq) >= 0) : all;
+  if(countEl) countEl.textContent = fq ? (list.length + ' / ' + all.length + '개') : (all.length + '개');
+  box.innerHTML = list.map(n=>{
+    const wd = weekdayKo(n.date);
+    return `<button class="notecard" data-note="${esc(n.id)}" aria-label="${esc(n.date)} 수업 메모 보기">
+      <span class="nc-date">${esc(n.date)}${wd?` <i>${wd}</i>`:''}</span>
+      ${n.title ? `<span class="nc-title">${esc(n.title)}</span>` : ''}
+      ${n.body ? `<span class="nc-body">${esc(n.body)}</span>` : ''}
+    </button>`;
+  }).join('');
+  box.hidden = !!NST.openId;
+  if(emptyEl){
+    const show = !NST.openId && list.length === 0;
+    emptyEl.hidden = !show;
+    if(show) emptyEl.textContent = all.length ? '조건에 맞는 메모가 없어요. 검색어를 바꿔 보세요.' : '아직 수업 메모가 없어요. 위에 오늘 배운 내용을 적어 저장해 보세요.';
+  }
+}
+function renderNoteReader(){
+  const box = document.getElementById('noteReader');
+  if(!box) return;
+  const n = NST.openId ? NOTES.find(x=>x.id===NST.openId) : null;
+  if(!n){ box.hidden = true; box.innerHTML = ''; box.dataset.sig = ''; return; }
+  const sig = [NST.openId, NST.mode, n.updatedAt, n.date, n.title||'', n.body||''].join('|');
+  if(box.dataset.sig === sig && !box.hidden) return;
+  box.dataset.sig = sig;
+  box.hidden = false;
+  const wd = weekdayKo(n.date);
+  if(NST.mode === 'edit'){
+    box.innerHTML = `
+      <div class="nr-actions-top">
+        <button class="back" data-note-act="cancelEdit" aria-label="수정 취소"><svg class="ic" aria-hidden="true"><use href="#ic-left"></use></svg></button>
+        <span class="nr-kicker">메모 수정</span>
+      </div>
+      <div class="nc-formrow">
+        <input class="note-field nc-datein" data-nr-field="date" type="date" value="${esc(n.date)}" aria-label="메모 날짜">
+        <input class="note-field nc-titlein" data-nr-field="title" type="text" maxlength="80" autocomplete="off" placeholder="제목 (선택)" value="${esc(n.title||'')}" aria-label="메모 제목">
+      </div>
+      <textarea class="note-field nc-bodyin nr-editbody" data-nr-field="body" rows="6" aria-label="메모 내용">${esc(n.body||'')}</textarea>
+      <div class="nr-actions">
+        <button class="nr-btn primary" data-note-act="saveEdit">저장</button>
+        <button class="nr-btn" data-note-act="cancelEdit">취소</button>
+      </div>`;
+    return;
+  }
+  const meta = noteMetaText(n.updatedAt);
+  const actions = NST.mode === 'confirm' ? `
+      <div class="nr-confirm" role="alert">
+        <span>이 메모를 삭제할까요? 되돌릴 수 없어요.</span>
+        <button class="nr-btn danger" data-note-act="confirmDel">삭제 확인</button>
+        <button class="nr-btn" data-note-act="cancelDel">취소</button>
+      </div>` : `
+      <div class="nr-actions">
+        <button class="nr-btn primary" data-note-act="edit">수정</button>
+        <button class="nr-btn danger-soft" data-note-act="askDel">삭제</button>
+        <button class="nr-btn" data-note-act="close">목록으로</button>
+      </div>`;
+  box.innerHTML = `
+    <div class="nr-head">
+      <div class="nr-datetop">
+        <span class="nc-date">${esc(n.date)}${wd?` <i>${wd}</i>`:''}</span>
+        ${meta?`<span class="nr-meta">마지막 수정 ${esc(meta)}</span>`:''}
+      </div>
+      <button class="nr-x" data-note-act="close" aria-label="목록으로"><svg class="ic" aria-hidden="true"><use href="#ic-x"></use></svg></button>
+    </div>
+    ${n.title ? `<h2 class="nr-title">${esc(n.title)}</h2>` : ''}
+    ${n.body ? `<p class="nr-body">${esc(n.body)}</p>` : ''}
+    ${actions}`;
+}
+function openNote(id){
+  if(!NOTES.some(n=>n.id===id)) return;
+  NST.openId = id; NST.mode = 'view';
+  renderNotes();
+  const box = document.getElementById('noteReader');
+  if(box && !box.hidden){
+    const top = box.getBoundingClientRect().top + window.scrollY - 160;
+    if(window.scrollY > top) window.scrollTo(0, Math.max(0, top));
+  }
+}
+function closeNote(){
+  NST.openId = null; NST.mode = 'view';
+  const box = document.getElementById('noteReader');
+  if(box){ box.dataset.sig = ''; box.hidden = true; box.innerHTML = ''; }
+  renderNoteCards();
+}
+function saveCompose(){
+  const dEl = document.getElementById('noteDate');
+  const tEl = document.getElementById('noteTitle');
+  const bEl = document.getElementById('noteBody');
+  const date = (dEl && dEl.value) || todayISO();
+  const title = (tEl ? tEl.value : '').trim();
+  const body = (bEl ? bEl.value : '').trim();
+  if(!title && !body){ showToast('메모 내용을 적어 주세요'); if(bEl) bEl.focus(); return; }
+  const n = { id:newNoteId(), date, title, body, updatedAt:new Date().toISOString() };
+  NOTES.push(n);
+  writeNote(n);
+  if(tEl) tEl.value = '';
+  if(bEl) bEl.value = '';
+  renderNoteCards();
+  showToast('메모를 저장했어요');
+}
+function saveEdit(){
+  const box = document.getElementById('noteReader');
+  const n = NOTES.find(x=>x.id===NST.openId);
+  if(!box || !n) return;
+  const dEl = box.querySelector('[data-nr-field="date"]');
+  const tEl = box.querySelector('[data-nr-field="title"]');
+  const bEl = box.querySelector('[data-nr-field="body"]');
+  const date = (dEl && dEl.value) || n.date;
+  const title = (tEl ? tEl.value : '').trim();
+  const body = (bEl ? bEl.value : '').trim();
+  if(!title && !body){ showToast('메모 내용을 적어 주세요'); if(bEl) bEl.focus(); return; }
+  n.date = date; n.title = title; n.body = body; n.updatedAt = new Date().toISOString();
+  writeNote(n);
+  NST.mode = 'view';
+  renderNoteCards();
+  renderNoteReader();
+  showToast('메모를 수정했어요');
+}
+function confirmDelete(){
+  const id = NST.openId;
+  if(!id) return;
+  dropNote(id);
+  NST.openId = null; NST.mode = 'view';
+  const box = document.getElementById('noteReader');
+  if(box){ box.dataset.sig = ''; box.hidden = true; box.innerHTML = ''; }
+  renderNoteCards();
+  showToast('메모를 삭제했어요');
+}
+function onNotesClick(e){
+  const act = e.target.closest('[data-note-act]');
+  if(act){
+    const a = act.dataset.noteAct;
+    if(a === 'save') saveCompose();
+    else if(a === 'close') closeNote();
+    else if(a === 'edit'){ NST.mode = 'edit'; renderNoteReader(); }
+    else if(a === 'cancelEdit'){ NST.mode = 'view'; renderNoteReader(); }
+    else if(a === 'saveEdit') saveEdit();
+    else if(a === 'askDel'){ NST.mode = 'confirm'; renderNoteReader(); }
+    else if(a === 'cancelDel'){ NST.mode = 'view'; renderNoteReader(); }
+    else if(a === 'confirmDel') confirmDelete();
+    return;
+  }
+  const card = e.target.closest('[data-note]');
+  if(card) openNote(card.dataset.note);
+}
+function onNotesInput(e){
+  if(e.target && e.target.id === 'noteFilter') renderNoteCards();
+}
+function onNotesKeydown(e){
+  if(!(e.ctrlKey || e.metaKey) || e.key !== 'Enter') return;
+  if(e.target && e.target.id === 'noteBody'){ e.preventDefault(); saveCompose(); }
+  else if(e.target && e.target.dataset && e.target.dataset.nrField === 'body'){ e.preventDefault(); saveEdit(); }
 }
 
 /* ---------- list ---------- */
@@ -6236,6 +6540,8 @@ function renderList(){
     '에펙 2025 영문판(Windows) 기준이에요 · 단축키는 기본값이고, 기본 단축키가 없는 항목은 비워 뒀어요 · Ps = 포토샵, Pr = 프리미어 프로';
   const homeEl = document.getElementById('home');
   homeEl.hidden = true; rows.hidden = false;
+  const notesEl = document.getElementById('notes');
+  if(notesEl) notesEl.hidden = true;
 
   if(S.q){
     const hits = search(S.q);
@@ -6261,6 +6567,13 @@ function renderList(){
     empty.hidden = list.length > 0;
     empty.textContent = '아직 별표한 기능이 없어요. 기능 오른쪽의 별을 누르면 여기에 모여요.';
     rows.innerHTML = list.map(n=>leafRow(n,false)).join('');
+    return;
+  }
+
+  if(S.view==='notes'){
+    crumb.innerHTML = ''; lede.innerHTML = ''; empty.hidden = true;
+    rows.innerHTML = ''; rows.hidden = true;
+    if(notesEl){ notesEl.hidden = false; renderNotes(); }
     return;
   }
 
@@ -6403,8 +6716,10 @@ function render(){
   renderDetail();
   document.getElementById('list').hidden = narrow() && !!S.item;
   const homeMode = S.view==='home' && !S.q && !S.item;
+  const notesMode = S.view==='notes' && !S.q;
   const wrapEl = document.querySelector('.wrap');
   if(wrapEl) wrapEl.classList.toggle('home-mode', homeMode);
+  if(wrapEl) wrapEl.classList.toggle('notes-mode', notesMode);
 }
 
 function refreshStars(){
@@ -7069,9 +7384,9 @@ document.getElementById('tabs').addEventListener('click', e=>{
   document.getElementById('searchbox').classList.remove('hasq');
   S.q = ''; S.item = null; S.path = [];
   if(key === 'home'){ S.view = 'home'; S.menu = 'file'; }
-  else if(key === 'tools' || key === 'fav'){ S.view = key; }
+  else if(key === 'tools' || key === 'fav' || key === 'notes'){ S.view = key; }
   else { S.view = 'menu'; S.menu = key; }
-  if(S.view === 'home') window.scrollTo(0,0);
+  if(S.view === 'home' || S.view === 'notes') window.scrollTo(0,0);
   goNav(before);
   render();
 });
@@ -7104,6 +7419,12 @@ function onRowsClick(e){
 }
 document.getElementById('rows').addEventListener('click', onRowsClick);
 document.getElementById('home').addEventListener('click', onRowsClick);
+const notesRoot = document.getElementById('notes');
+if(notesRoot){
+  notesRoot.addEventListener('click', onNotesClick);
+  notesRoot.addEventListener('input', onNotesInput);
+  notesRoot.addEventListener('keydown', onNotesKeydown);
+}
 
 document.getElementById('detail').addEventListener('click', e=>{
   const star = e.target.closest('[data-star]');
