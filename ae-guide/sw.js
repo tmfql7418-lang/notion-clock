@@ -2,7 +2,7 @@
    network-first : 최신 페이지를 먼저 받고, 오프라인일 때만 캐시로 연다.
    공용 선생님 노트(shared-teacher-notes.json, shared-photos/)도 항상 네트워크를 먼저 확인해
    나중에 노트를 업데이트·푸시하면 바로 최신 내용이 보이게 한다. */
-const CACHE = 'ae-guide-v30';
+const CACHE = 'ae-guide-v31';
 const CORE = ['./', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 function isSharedAsset(url){
