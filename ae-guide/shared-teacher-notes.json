@@ -1,4 +1,383 @@
 {
-  "updatedAt": "2026-12-22",
-  "notes": []
+  "updatedAt": "2026-12-23",
+  "notes": [
+    {
+      "id": "nmxyc0zww6nlz",
+      "date": "2026-11-24",
+      "title": "",
+      "body": "Video Transition Effect Control창 \n방향지정, Start점, End점, border 두께,색, Reverse, Custom설정",
+      "isTeacher": true,
+      "shared": true,
+      "updatedAt": "2026-12-22T06:37:59.120Z"
+    },
+    {
+      "id": "nmxyc34py3r35",
+      "date": "2026-11-26",
+      "title": "",
+      "body": "1.프로젝트 – “아이디어 도출” \n \n레퍼런스 : 무인양품 바람과함께하는삶. NY polar, 크로아티아를 걷다.\n당신의 모든 날, 롯데가 함께 합니다. Zoom | Beachfront\n1.주제선정. \n2.주제를 바탕으로 키메시지 문장를 생성 \n서울을 걷다. 2024 서울의 봄을 보다. 바람과 함께하는 삶. 크로아티아를 걷다. \n3.주제, 키메시지에서 아이디어 도출 \n거미줄, 광화문, 남산, 롯데월드, 지하철, 신호등, 도로 야경 가로등 불빛, 버스, 먹거리, 야시장, \n4. 아이디어를 구체화 – 사진, 영상 (내가 찍던지, 소스 취합) \n5. 티저영상",
+      "isTeacher": true,
+      "shared": true,
+      "updatedAt": "2026-12-22T06:39:38.662Z"
+    },
+    {
+      "id": "nmxyc4oa5ngp1",
+      "date": "2026-11-27",
+      "title": "",
+      "body": "오늘 정리\n1.Keyframe assistant – Sequence image 키프레임 적용 \n- 프리콤프 Ctrl+Shift+C \n- 미러효과, 만화경 효과 \n2. Bounce효과, \nEasy Ease in Shift+F9 /Easy Ease out Ctrl+Shift+F9 \nEasy Ease F9 \nRove Across time / Keyframe Velocity \n3.퍼즐효과 \nMotion Blur 효과 \n키 전체 선택 + Alt키 누르고 전체간격 줄임. \nSafe area / Show Grid / Show Ruler",
+      "isTeacher": true,
+      "shared": true,
+      "updatedAt": "2026-12-22T06:40:50.669Z"
+    },
+    {
+      "id": "nmxyc52pp11t9",
+      "date": "2026-11-30",
+      "title": "",
+      "body": "★ 거울 잔상 효과 inside Chanel – Paris By Chanel \n( Transform – Position 와 Mask Path 이동 비교 ) \n## 레이어 하나에 마스크 하나 \n1. Comp생성 ctrl+N\n2. 애펙 프로젝트 창 > 영상 import > 더블클릭 > \nFootage 창 > 인 아웃 – insert\n3. 사각 마스크 적용. \n4. 레이어 복사 Ctrl+D, 마스크 꼭지점을 더블 클릭 > 방향키 Mask path 이동 > 선택 해제 \n5. 레이어 이동 (transform – Position) \n6. Effect – Color Correction – Color Balance(HLS), TINT, Tritone, \nColorma (output – Preset) \nEffect – Chanel – Invert \n7. ctrl+A > Ctrl+Shift+C 프리콤프 > Ctrl+D \n8. 보정레이어 (투명레이어) Layer – New – Adjustment Layer (Ctrl+Alt+Y)",
+      "isTeacher": true,
+      "shared": true,
+      "updatedAt": "2026-12-22T06:41:09.373Z"
+    },
+    {
+      "id": "nmxyc6zqthsd9",
+      "date": "2026-12-01",
+      "title": "",
+      "body": "오늘 수업 정리.\n애펙 PEN툴 MASK PATH = 포토샵 Pen툴 Work Path \nMask Mode, Layer Mode 비교 \n내생애가장아름다운일주일 인트로 작업. Mask Opacity 작업.",
+      "isTeacher": true,
+      "shared": true,
+      "updatedAt": "2026-12-22T06:42:38.837Z"
+    },
+    {
+      "id": "nmxyblc15t8bv",
+      "date": "2026-12-18",
+      "title": "애펙 Mask Path",
+      "body": "1. 애펙 Mask Path = 애펙 Position = 포토샵 work Path \n- 삼각형 스트로크 애니메이션 레퍼런스 \n삼각형 > 솔리드 Ctrl+Y, Polygon tool(Q) 다각형 마스크 (방향키 상,하)\n솔리드 > Pen툴 (Roto Bezier) - Stroke Mask 적용. \nE.Gen. Stroke 적용 (On Transparent, Brush size, end점에 키프레임) \n스트로크 “M” Mask Path 복사 > 삼각형 “P” Position값 붙여넣기 \n“U” 키프레임 간격을 FIT \n삼각형 레이어 선택 >> Transform – Auto Orient – Orient Along Path\n삼각형 선택 “R” 90도 \nCtrl+A 프리콤프 > ctrl+D > Flip 적용. (Scale 링크깨고 -,- / +,- / )\n \n2. Polygon tool(Q) > Shape 삼각형 (방향키 상,하)\nEllipse tool (Bezier path체크) > 원쉐",
+      "isTeacher": true,
+      "shared": true,
+      "updatedAt": "2026-12-22T06:25:48.329Z"
+    },
+    {
+      "id": "nmxybune0u8yp",
+      "date": "2026-11-18",
+      "title": "",
+      "body": "오늘 포인트 \n화면4분할. 좌표값 수정 (Position값, Scale값)\n반전. Video Effect – Transform – Crop, Flip \n비디오클립+Alt키 = 복사",
+      "isTeacher": true,
+      "shared": true,
+      "updatedAt": "2026-12-22T06:33:02.952Z"
+    },
+    {
+      "id": "nmxybzn6xs051",
+      "date": "2026-11-20",
+      "title": "",
+      "body": "★Keyframe interpolation \n1. 키프레임 – 2가지 개념. 공간 / 속도 \n  1.사진 Clip x5 >> Speed&Duration > Duration 500\n  2.사진 클립 선택 > 키프레임  키 >> Temporal interpolation – Ease in / Out\n                                    Spatial (Space공간) interpolation \n    키가 두 개, 뒷 키 ease in 속도가 점점 떨어진다. \n    키가 두 개, 앞 키 ease out 속도가 점점 높아진다. \n\n2. 속성 붙여넣기 Paste Attribute\n    영상 클립 선택 > Ctrl+C 복사  \n    다른 4개 클립 선택 > Ctrl+Alt+V  속성 붙여넣기. \n    - Video Effect – Color Correction – Tint \n    - Video Effect – Blur – Gaussian Blur \n    - Video Effect – Perspective – drop Shadow",
+      "isTeacher": true,
+      "shared": true,
+      "updatedAt": "2026-12-22T06:36:55.977Z"
+    },
+    {
+      "id": "nmxybzcky4ngj",
+      "date": "2026-11-20",
+      "title": "",
+      "body": "1. Speed&Duration \n1.영상 클립 선택 >> Speed&Duration \n- Speed 100% 정상속도, / 50% 2x Slow / 200% 2x Fast \n- Reverse 역재생 \n- Maintain Audio Pitch 음높이 고정 \n- Rippled Edit 뒷 클립을 밀어주고 당겨주고\n레퍼런스 - UNFRAME YOUR IDEA - Canon PLAYSHOT 2017\n \n2. 카메라 셔터 효과 \n3. 프로그램 뷰 > 아이콘 Export Frame (카메라) \n- Export Frame창\n- jpg, 저장위치, import into project 체크 \n2. 캡쳐사진 > Ctrl키 누르고 insert \n- Dip to Black, Dip to White, 2frame cut \n- Video Effect – image Control – Black&White ( Scale 120% )\n- 유튜브 카메라셔터음.",
+      "isTeacher": true,
+      "shared": true,
+      "updatedAt": "2026-12-22T06:36:42.226Z"
+    },
+    {
+      "id": "nmxyc3luxvret",
+      "date": "2026-11-27",
+      "title": "",
+      "body": "★ Keyframe  A S R P T\n [공간] 키를 선택 >> keyframe interpolation – Spatial interpolation – \n                 Linear / Bezier / continuous Bezier            \n                 단축키 콤프화면에서 꼭지점 Ctrl+Alt , alt+핸들 \n [속도] 키를 선택 >> keyframe interpolation – Temporal interpolation -\n            Linear / Bezier / continuous Bezier / Auto Bezier / hold \n       - 단축키 edit graph창 (Shift+F3) – Crtl / Ctrl+Alt \n # Keyframe assistant – Easy ease (F9)\n             - Ease in (Shift+F9)  키 두 개 중에 뒤에다 인 > 속도 점점 떨어진다. \n            - Ease out (Ctrl+SHift+F9)  키 두 개 중에 앞에 아웃 > 속도 점점 빨라진다. \n # Keyframe velocity – ingoing outgoing / influence 조정 \n속도그래프 Shift+F3",
+      "isTeacher": true,
+      "shared": true,
+      "updatedAt": "2026-12-22T06:40:00.873Z"
+    },
+    {
+      "id": "nmxybv9zuo5fo",
+      "date": "2026-11-18",
+      "title": "",
+      "body": "오늘 포인트 \n화면4분할. 좌표값 수정 (Position값, Scale값)\n반전. Video Effect – Transform – Crop, Flip \n비디오클립+Alt키 = 복사 \n화면비율 > 영상클립에서 마우스 오른쪽 NEST \nSequence Setting > 화면비율 조정 1920x1080\n1080x1080, 1620x1080, 1440x1080, 1920x823",
+      "isTeacher": true,
+      "shared": true,
+      "updatedAt": "2026-12-22T06:33:32.251Z"
+    },
+    {
+      "id": "nmxy5is3gjchw",
+      "date": "2026-12-22",
+      "title": "부모 자식 관계",
+      "body": "★Parent 레이어와 레이어 (부모 자식 관계)\n@돼지꼬랑지 pick whip\n \n★Expression 속성과 속성 (부모 자식 관계) \n1. Text생성, Null생성(ctrl+Alt+Shift+Y) \n2. Null “P(x,y)” \n- Text “S” 속성 선택 > 메뉴 – Animation – Add Expression \n“S”속성 @pick whip -> Null “P.x값” 적용 \n- Text “R” 속성 선택 > 메뉴 – Animation – Add Expression \n“R”속성 @pick whip -> Null “P.y값” 적용\n- Null “P” 키프레임 적용. 애니메이션 작업",
+      "isTeacher": true,
+      "shared": true,
+      "updatedAt": "2026-12-22T03:38:46.894Z"
+    },
+    {
+      "id": "nmxybykennwbk",
+      "date": "2026-11-19",
+      "title": "",
+      "body": "1. 키프레임 \n2. 사진폴더를 Import창 [import Folder] 체크 불러오기 \n3. 프로젝트창 Icon뷰 > 사진 순서를 구성 조정 \n4. 사진들을 순서대로 선택 후 > 타임라인으로 배치 \n5. Cross dissolve, Dip to Black 트랜지션 적용 ( Ctrl+A > Ctrl+D )\n6. 타임라인 창에서 클립 선택 > effect control 창 선택 > Motion 활성화\n7. 타임워치 활성화 > 첫 번째 키프레임 생성 \n8. 시간 지시자를 이동\n9. 속성값 (움직임) 변화 (값 or 화면상): 두 번째 키프레임 생성\n# 들어가고 나오고 (dolly) , 왼쪽, 오른쪽 (Pan), 위로 아래로 (tilt) \n# 공간을 생각하면서.... 모션 적용. \n# 장면 full Shot / Middle Shot / Close up \n \n2. effect창 > Video Transition > Dissolve > Cross Dissolve (Ctrl+D)\nAudio Transition > CrossFade > Constant Power (Ctrl+Shift+D)\n>> Set Selected As Default Transition 지정 \n3. 메뉴 > Edit > Preference > Timeline \n- Video,Audio Transition Default Duration 값 조정 (30f)\n- Still image Default Duration 조정. (5초)",
+      "isTeacher": true,
+      "shared": true,
+      "updatedAt": "2026-12-22T06:36:05.712Z"
+    },
+    {
+      "id": "nmxyc3sy6r0cu",
+      "date": "2026-11-27",
+      "title": "",
+      "body": "★ [케이뱅크] 런칭광고 \"상식이 이긴다\"\n1. 케이뱅크 인트로 바운스 작업. \n2. Text입력, Ctrl+Alt+Home, Ctrl+Home \n3. “P” 하늘 땅 하늘 땅....20f간격 키프레임\n4. Shift+하늘 키 선택 > F9 \n5. Shift+ 땅 키 선택 >> Rove Across time \n6. Shift +하늘 키 선택 >> keyframe Velocity : in comming out going influence 70\n7. Comp : Motion Blur 체크 , Layer Motion Blur 체크 \n8. Ctrl+D 레이어 복사, “P” 키가 걸렸을 때 Position 이름을 선택 > 방향키 이동. \n9. if 이미지 > 콤프레이어 선택, 프로젝트창 소스선택 – AlT키+적용.",
+      "isTeacher": true,
+      "shared": true,
+      "updatedAt": "2026-12-22T06:40:10.062Z"
+    },
+    {
+      "id": "nmxybxapr35g5",
+      "date": "2026-11-19",
+      "title": "",
+      "body": "키프레임 KEY+FRAME / 값VALUE+시간TIME 개념.\n네이버 영상 사진 다운 \n프리미어 > import folder 로 이미지를 불러온다. \n프로젝트 창 icon뷰 > 스토리보드 구성. (Shift+) 타임라인에 드래그 \nEffect창 Video Transition – Dissolve – Cross Dissolve / Dip to Black \nCtrl+D 기본트랜지션단축키",
+      "isTeacher": true,
+      "shared": true,
+      "updatedAt": "2026-12-22T06:35:06.495Z"
+    },
+    {
+      "id": "nmxyc2k06qlb4",
+      "date": "2026-11-25",
+      "title": "",
+      "body": "★ 애펙 인터페이스 \n1. New Project – Ctrl+Alt+N, Save As : Ctrl+Shift+S\n2. New Composition : “Ctrl+N” \nPreset : HDTV 1080 29.97 , Duration “1000” (10초)\n3. 사진 import (Ctrl+i) > 단축키 A, S, R, P, T (+Shift 속성 추가)\nShift+~ / Penbehind tool (Y) Anchor Point 조정. \n4. Comp 비율조정 100% “ / ” , Fit “Shift+ /” , 쉼표, 마침표(=마우스 휠), Space바 \n5. 전체선택 : Ctrl+A , 전체해제: Ctrl+Shift+A \n1frame forward backward: page down, page up (Shift+ 10프레임)\n= ctrl+방향키 좌, 우 : 1frame forward backward (Shift+ 10프레임) \n키패드 숫자키 : 레이어 선택 / Ctrl+방향키 위 아래... 레이어 선택\nctrl+Alt+방향키 + 위, 아래 > 레이어 순서 변경 \nctrl+Alt+Shift + 위, 아래 > 레이어 맨 위로, 맨 아래로 \n대괄호 열기 닫기 [ , ] 밀어서 현재시간에 붙이기 / Alt+ [ , ] 레이어 잘라내기 \n솔리드 생성 Ctrl+Y 메뉴 > Layer > New > Solid 솔리드 수정: Ctrl+Shift+Y \n6. Composition Setting Ctrl+K\n7. 사진5장 > 2초 > Page up –1f > 1초29f > Ctrl+A >> Keyframe assistant > Sequence Layer \n(Ctrl키 선택한 순서대로 배치, Overlay체크)",
+      "isTeacher": true,
+      "shared": true,
+      "updatedAt": "2026-12-22T06:39:11.814Z"
+    },
+    {
+      "id": "nmxyc2x9z4h5q",
+      "date": "2026-11-26",
+      "title": "",
+      "body": "1.기획서, 편집구성안 \n2. Scene1 – 1920x1080, > Ctrl+Y 솔리드 생성 (1:1, 3:2, 4:3, 16:9)\n3. 솔리드 선택 > Ctrl+Shift+C 프리콤프 \n4. 프리콤프 속에 들어가서 사진배치 키프레임, 영상 컷편집\n5. 프로젝트 창에서 프리콤프 Ctrl+D x3 \n6. 프로젝트 파일 선택, 콤프창 선택 > Alt키를 누르고 덮어쓰기\n7. 미러효과 > S값이 (-) -100,100 / 100,-100",
+      "isTeacher": true,
+      "shared": true,
+      "updatedAt": "2026-12-22T06:39:29.015Z"
+    },
+    {
+      "id": "nmxybvzeglxq9",
+      "date": "2026-11-18",
+      "title": "",
+      "body": "19.Save > 메뉴 > Project Manager > destination Path 저장폴더 지정 > OK \nCopied_0214-1 폴더",
+      "isTeacher": true,
+      "shared": true,
+      "updatedAt": "2026-12-22T06:34:05.176Z"
+    },
+    {
+      "id": "nmxybviwixm6l",
+      "date": "2026-11-18",
+      "title": "",
+      "body": "Video Effect – Image Control – Black&White 흑백",
+      "isTeacher": true,
+      "shared": true,
+      "updatedAt": "2026-12-22T06:33:43.795Z"
+    },
+    {
+      "id": "nmxyc5wmzea38",
+      "date": "2026-12-01",
+      "title": "",
+      "body": "★ 마스크 \n1. Pen Tool (G) \n애펙 사진을 선택 > 펜툴 누끼 따기 (핸들 Alt키 진행으로 방향으로 조정)\n펜툴 선택 – Roto Bezier 대충 누끼 따기.\n2. 솔리드 Ctrl+Y, 솔리드 선택 Rectangle tool (Q) > 사각형, 원, 삼각형 마스크 Ctrl+Shift \n사각 Shape, 원 Shape \n3. 애펙 Mask Path = 포토샵 Work path = 애펙 Position값 = Shape path",
+      "isTeacher": true,
+      "shared": true,
+      "updatedAt": "2026-12-22T06:41:48.155Z"
+    },
+    {
+      "id": "nmxybvq8ph7tj",
+      "date": "2026-11-18",
+      "title": "",
+      "body": "1. 화면 비율 1:1 / 3:2 / 4:3 / 16:9 / 21:9\n1080x1080 / 1620x1080 / 1440x1080 / 1920x823",
+      "isTeacher": true,
+      "shared": true,
+      "updatedAt": "2026-12-22T06:33:53.305Z"
+    },
+    {
+      "id": "nmxyc66o73xka",
+      "date": "2026-12-01",
+      "title": "",
+      "body": "★ 마스크 속성 “MM” \n1. 사진 > 원마스크 > “M” Mask Path 스탑워치 \n2. 선택툴 > 마스크 꼭지점 더블클릭, ctrl+T > 마스크 이동. \n3. “MM” - Mask Feather - Mask Opacity - Mask Expansion \n★ Mask Mode \n1. 사진에 마스크를 3개로 겹치게 집합 형태로 적용. \n(Add. 합집합 / Subtract. 차집합 / Intersect. 교집합 / Difference.) \n★ Layer Mode (=blending Mode)\n1. Screen : 어두운 영역을 빼고 밝은 영역으로 합성 – 밝게 \n2. Multiply : 밝은 영역을 빼고 어두운 영역을 합성 – 어둡게 \n3. add : 어두운 영역을 빼고 더 밝은 영역으로 합성 – 더 밝게, 빛 활용 사용 .",
+      "isTeacher": true,
+      "shared": true,
+      "updatedAt": "2026-12-22T06:42:01.159Z"
+    },
+    {
+      "id": "nmxyc1uqbrkej",
+      "date": "2026-11-25",
+      "title": "",
+      "body": "★ image Sequence\n- 타임라인 속성 > Work Area 체크 \n- Clip의 Work Area 단축키 Alt+[ , ] \n- Export > Media – Format : 이미지파일 설정 jpg, tiff\n- Output to : 저장 폴더 지정 > Export\n- 포토샵에서 작업 (도장툴, 낙서) \n- 프리미어 import창 첫 번째 이미지 선택 “image Sequence” 옵션 체크 \nEdit – Preference – Media – Indeterminate media timebase 설정 = 시퀀스 설정 맞춤 \n레퍼런스 [OK! SK] #I_AM인플루언서 ‘인플루언서들’편 / 유튜브 Blotter Media TV",
+      "isTeacher": true,
+      "shared": true,
+      "updatedAt": "2026-12-22T06:38:39.059Z"
+    },
+    {
+      "id": "nmxyactgzfgc0",
+      "date": "2026-12-22",
+      "title": "시계 애니메이션",
+      "body": "★ 시계 애니메이션 \n1. 시침 “R” Alt+스톱워치 > 분침 R속성 적용. \n2. 시침의 Expression 명령어 끝에 /12\n \n★ Shape 빵 터지는 효과 (시간표시) \n1. 따옴표 (Safe Area) > Pen툴 가운데에서 시작, shape Stroke \n2. Shape Effect – Trim path (end값, start값 키프레임 적용)\n3. Shape Effect – Repeater - Copy 8개, \n- Transform – Position 0,0\n- Transform – Rotation 45 \n4. 원Shape (RotoBezier 체크x) \n- Stroke Width값, Path – Size값 키프레임.",
+      "isTeacher": true,
+      "shared": true,
+      "updatedAt": "2026-12-22T05:51:11.411Z"
+    },
+    {
+      "id": "nmxybt56wqsj3",
+      "date": "2026-11-17",
+      "title": "",
+      "body": "1.소스 다운로드\nhttps://pixabay.com/ , 사진, 영상, 음원 \nClipgrab.org Alumo Royalty Free Music, 브금브금 BGMBGM\nhttps://vimeo.com\n2.New Project > New Sequence > Settings > \nCustom, 29.97fps, 1920x1080, Sauare Pixels (1.0), No Fields, \n> Save Preset ( NTSC 1080P）\n3.상단 Editing 속성 – Reset \n4.project창 마우스 왼쪽 더블클릭 Import창 (Ctrl+i)\n5.0:00:00:00 시 분 초 프레임 \n6.단축키 \n소스창 – 방향키 좌우 1f 이동, Shift+ 5f 이동 \nMark in / out ( I, O ) \n타임라인창 home / end 타임라인 맨 앞/뒤\n방향키 위/아래 : 클립과 클립 사이 이동 \nAlt+마우스 휠 확대/축소 (+,-) \n7.시퀀츠 창에서 클립 >> Unlink (비디오 / 오디오 분리)\n소스창에서 Drag Video Only, Drag Audio Only \n8.렌더링 타임라인 선택 > 메뉴 > Export > Media \nFormat: H.264\nPreset: Match Source high bitrate \nOutput: Output name 클릭 (저장 위치 설정) > Export 클릭",
+      "isTeacher": true,
+      "shared": true,
+      "updatedAt": "2026-12-22T06:31:52.712Z"
+    },
+    {
+      "id": "nmxyc49twi2a9",
+      "date": "2026-11-27",
+      "title": "",
+      "body": "★ 작업퍼즐 작업. \n1.ctrl+N 900x900 10초 “작업퍼즐”\n2.Ctrl+R Show Ruler , Ctrl+“따옴표 Show Grid (메뉴–View)\n3.메뉴 – Edit – Preference – Grid&Guide \n4.Text입력 300px, Character창 행간 300px\n5.ctrl+Alt+home, Ctrl+home , “T” Opacity 50, Lock 체크 \n6.자음 각각 입력, ctrl+Alt+home, 현재시간 5초 “P” 키프레임 쭉 \n7.Shift+page Up 거꾸로 시간> 글씨 이동 > 전체 키 적용 작업반복 \n8.키 전체 선택 >> Keyframe interpolation – Spatial – Linear \n9.키 전체 선택 > F9 (ease easy)\n10. 키 전체 간격을 조정 Alt키 \n11. Comp Motion Blur, Layer Motion Blur 체크 \n12. Project창 “작업퍼즐콤프” > Ctrl+D D D 퍼즐1,2,3 \n13. Project창 각각 콤프에 들어가 > 글씨를 수정. \n14. 종합콤프 1080p 생성 > “작업퍼즐콤프1,2,3” 시퀀스 배치 \n15. Work area 단축키 B / N\n16. 메뉴 > Composition > add to adobe Media Encoder Queue \n저장위치 설정 > play 버튼 클릭. \n \n★ Grid&Guide \n메뉴 > View > Show Grid ctrl+“따옴표 / Snap to Grid ctrl+Shift+” \n> Show Ruler Ctrl+R \n> Show Guide Ctrl+; / Snap to Guide ctrl+Shift+; \n메뉴 > Edit > Preference > Grid&guide",
+      "isTeacher": true,
+      "shared": true,
+      "updatedAt": "2026-12-22T06:40:31.940Z"
+    },
+    {
+      "id": "nmxyc5d9tbkeh",
+      "date": "2026-11-30",
+      "title": "",
+      "body": "★ (사각마스크) 퍼즐작업 작업순서 \n1. Ctrl+N 900X900 “사진소스 콤프1” > 사진1 배치 \n2. Projects창. 사진소스콤프1 > Ctrl+D x3 \n각각 콤프에 들어가 사진2, 사진3.\n3. “퍼즐콤프1” 1920 x 1080 > 사진소스1콤프 > 퍼즐작업 \n정사각형 마스크 적용 > “M” Mask Path 옆에 파란 Shape 클릭 \nMask Shape창 Bounding Box 퍼센트, Pixel \n4. 프로젝트 창에 > 퍼즐콤프 Ctrl+D x3 - 퍼즐콤프 1,2,3 \n5. 각각 퍼즐콤프 속에 들어가 사진소스1 콤프 Replace (Alt)\n6. 최종 종합콤프 1920x1080으로 생성 15초 \n7. 퍼즐콤프 1,2,3 순차적으로 배치",
+      "isTeacher": true,
+      "shared": true,
+      "updatedAt": "2026-12-22T06:41:23.057Z"
+    },
+    {
+      "id": "nmxyc0ozcf0og",
+      "date": "2026-11-24",
+      "title": "",
+      "body": "Effect창 Video Transition\n1. Dissolve – Cross Dissolve (Ctrl+D)\n- Dip to Black \n2. Iris - Iris Box \n-Iris Round \n3. Slide – Push (Effect Control창 방향설정)\nSlide \nSplit (문이 열리는 효과, 방향설정)\n4.Wipe – Wipe (방향설정)\nZig-zag blocks",
+      "isTeacher": true,
+      "shared": true,
+      "updatedAt": "2026-12-22T06:37:44.952Z"
+    },
+    {
+      "id": "nmxyc6nv1advw",
+      "date": "2026-12-01",
+      "title": "",
+      "body": "★ 내생애가장아름다운일주일 오프닝 작업. \n1. 사진소스콤프 2000x1000 생성 – 사진/배치 \n2. 프로젝트 창에서 사진소스콤프 Ctrl+DDD 각각 콤프에 사진 배치 \n3. 종합1 콤프생성 1080p \n4. 사진소스콤프1 > 마스크를 여러 개 적용. \n5. “TT” Mask Opacity 키프레임 적용. \n# 레이어 하나에 마스크가 여러개 \n그리드 Ctrl+따옴표 (Ctrl+Shift+따옴표) / ctrl+R / 가이드 Ctrl+; (Ctrl+Shift+;)\n \n퍼즐작업 / 거울 잔상효과 = 레이어 하나 마스크 하나 Transform “P”\n내생애아름다운일주일 작업 = 레이어 하나 마스크 여러개 Mask Opacity “TT”",
+      "isTeacher": true,
+      "shared": true,
+      "updatedAt": "2026-12-22T06:42:23.437Z"
+    },
+    {
+      "id": "nmxyc189n2m37",
+      "date": "2026-11-24",
+      "title": "",
+      "body": "서체. \n나눔명조, 나눔고딕, Noto Sans Kr , Noto Serif kr\n윤고딕350, 윤명조350, 나눔손글씨. 독립서체, 배달의민족체 \n서울 남산체 한강체, Helvetica, 에스코어드림.",
+      "isTeacher": true,
+      "shared": true,
+      "updatedAt": "2026-12-22T06:38:09.947Z"
+    },
+    {
+      "id": "nmxyc08jcbmct",
+      "date": "2026-11-23",
+      "title": "",
+      "body": "★ 뮤직비디오\n1.노래 선정, 영상소스(산티아고 or 새다큐) 선정. \n2.projects창에서 영상소스를 import > 소스창에 프리뷰 \n3.Projects창에서 New Bin 폴더 “OK컷” \n4.Source창에서 ok컷 Mark in/out (i,o) > OK컷 폴더에 취합 (대충)\n5.Projects창 Icon뷰 체크 순서배정 (스토리보드) \n6.TimeLine창 음악의 파형분석, 마커(M)\n7.영상clip 선택 >> 마우스 오른쪽, Speed&Duration창 링크해제 \nSpeed 100%, Duration 조정, ripple edit 체크 \n6s 6s - 4s 4s 4s - 7s - 2s 2s 2s – 5s 5s - 7s \nVideo Transition적용. dip to Black x\n8.도구툴, Slip Tool : 선택한 클립의 시작,끝 조정. \nRolling Tool",
+      "isTeacher": true,
+      "shared": true,
+      "updatedAt": "2026-12-22T06:37:23.640Z"
+    },
+    {
+      "id": "nmxybrfa1v8s7",
+      "date": "2026-11-16",
+      "title": "기초이론",
+      "body": "○영상프로세스 \nClient – 감독 – 작가 – 촬영 (조명) - Edit – 디자인(OAP) - DI 색보정 – SOUND \n합성 \nMotion \n○CG – bitmap, 점 - 화면 Pixel Pixel per inch PPi \n인쇄 Dot Dpi \n포토샵, 프리미어, 애펙, \n특징 확대 축소 이미지가 깨진다. 실사 , 용량이 크다. > 코덱 필요\n-----------------------------------------------\n- Vector. 수학적, 공학적 코딩, 일러스트 \n확대, 축소해도 이미지 왜곡이 없다. 실사X , 용량이 작다. \n \n○해상도 \n아날로그TV SD화질 640x480 (1.0) 4:3 \nDV 720x480 (0.9) 4:3 480i standard\n720x480 (1.2) 16:9 480i wide\n디지털 HD화질 1280x720 (1.0) 16:9 720p\n1920x1080 (1.0) 16:9 < 포폴 > NTSC 1080P\n1440x1080 (1.33) 16:9\n4KTV UHD 3840x2160 (1.0) 16:9 \n \n○field\nSD – interlace 방식 \nHD – No Field . progressive \n \n○Time Base 영상 – 연속된 이미지가 빨리 지나가면\nNTSC 29.97 fps frame per second \nPAL 25fps\n영화 24f\n애니메이션 2comma 12f x 2 = 24f\n3comma 8f x 3 = 24f\n○무압축 1시간 영상 HD사이즈 용량?\nSD HD \n무압축 60기가 250기가 > 32bit (RGB채널 + Alpha채널 )\nDV코덱 12기가 X \nMpeg2 4기가 x\n(DVD)\nMpeg4 1기가 4기가. > 24bit ( RGB채널)\n(h.264) \n \nRGB채널 – 빛 – 화면 – 영상 \nR – 0~255 256개 2에 8승 8bit 1bit = 0,1 \nB – 0~255 256개 2에 8승 8bit\nG – 0~255 256개 2에 8승 8bit\n \n○파일형태 \nAvi MS \nmov apple \nMp4 H.264 \n \n○bitrate. 화질 음질 결정. 1024k = 1M , 1024M =1giga, 1024giga = 1tera \n386컴퓨터 모뎀 14.4k\n486컴퓨터 모뎀 28.8k \n펜티엄. 모뎀 56k \nadsl 2Mbps - 300k, 700k \n10M – 인터넷영화관 4-6Mbps (DVD화질)\n100M – HD급 15-20Mbps \n1Giga – 4K 80Mbpd\n \n샘플링 44kHz – CD음질.\n48khz – 영상작업. \n128kbps , 192kbps , 320kbps , Flac",
+      "isTeacher": true,
+      "shared": true,
+      "updatedAt": "2026-12-22T06:30:32.473Z"
+    },
+    {
+      "id": "nmxyc23dx02fx",
+      "date": "2026-11-25",
+      "title": "",
+      "body": "★ 코덱비교\n24비트 32비트 RGB 24비트 + Alpha 8비트 1024M = 1Giga\nAVI – 무압축 – 32비트 3.6기가 \nMov – 무압축 – 32비트 3.6기가 \nMov – Prores4444 – 32비트 302M\nMov – Animation – 32q비트 967M\nopenEXR –32비트 6.95기가 \npng 32비트 385M\ntiff 32비트 3.5기가 \n \nMov – Prores422 – 24비트 153M\nMp4 – H264 – 24비트 – 18M\nJpg 24비트 -151M",
+      "isTeacher": true,
+      "shared": true,
+      "updatedAt": "2026-12-22T06:38:50.277Z"
+    },
+    {
+      "id": "nmxy5keqq5oip",
+      "date": "2026-12-22",
+      "title": "CC Split > Text 적용",
+      "body": "★ CC Split > Text 적용. \n1. 지퍼대가리 “P”\n- 청바지 천 > E.Distort – CC Cplit 적용 \n- Effect Control창 \nPoint A 속성 + Alt+스톱워치 @돼지꼬랑지를 지퍼 “P”값적용. \n- Point B 반대로 키프레임 살짝 적용\n- Split값 키프레임",
+      "isTeacher": true,
+      "shared": true,
+      "updatedAt": "2026-12-22T03:37:07.490Z"
+    },
+    {
+      "id": "nmxyc6f83isxx",
+      "date": "2026-12-01",
+      "title": "",
+      "body": "★보정레이어 Adjustment Layer ctrl+Alt+Y\nE.Color – Tint , Color Balance(HLS)\nE.Channel – Invert \nE.Blur – Fast Box Blur",
+      "isTeacher": true,
+      "shared": true,
+      "updatedAt": "2026-12-22T06:42:12.243Z"
+    },
+    {
+      "id": "nmxybxjo93nsi",
+      "date": "2026-11-19",
+      "title": "",
+      "body": "컨셉 사진 영상 만들기. (1분)\n1. 주제 소재 선정 : 영화 \n2. 음악 OST 선정. 배치, 음악의 파형을 분석. 기승전결\n3. 음악에 리듬에 따라 사진의 배치 후 Duration 조정.\n영상 클립 선택 >> Speed&Duration Rippled Edit 체크 / 뒷 클립을 밀어주고 당겨주고 \n7s – 7s 4s–4s–4s–6s-6s–6s-6s-6s – 3s – 3s – 3s-2s-2s-2s-2s- 7s-7s-7s\ndip to black, x x x, dip to black - Cross dissolve, x x x x x - dip to black \n3초 1초 2초 3초\n4. 구성에서 화면 비율 조정 Nest활용 1:1 / 3:2 Paper Texture / Grunge Texture \n5. 사진배치 사진의 Scale, Position 수정 - 레이아웃 작업. \n6. 키프레임",
+      "isTeacher": true,
+      "shared": true,
+      "updatedAt": "2026-12-22T06:35:18.105Z"
+    },
+    {
+      "id": "nmxzena988qw7",
+      "date": "2026-11-16",
+      "title": "",
+      "body": "",
+      "isTeacher": true,
+      "shared": true,
+      "updatedAt": "2026-12-23T00:39:04.364Z",
+      "images": [
+        {
+          "id": "pmxzemthe8905",
+          "name": "50322.png",
+          "url": "./shared-photos/2026-11-16-pmxzemthe8905.jpg",
+          "w": 1280,
+          "h": 714
+        }
+      ]
+    },
+    {
+      "id": "nmxzenllrxpdv",
+      "date": "2026-11-19",
+      "title": "",
+      "body": "",
+      "isTeacher": true,
+      "shared": true,
+      "updatedAt": "2026-12-23T00:39:19.071Z",
+      "images": [
+        {
+          "id": "pmxzenigh6win",
+          "name": "50323.png",
+          "url": "./shared-photos/2026-11-19-pmxzenigh6win.jpg",
+          "w": 1280,
+          "h": 566
+        }
+      ]
+    },
+    {
+      "id": "nmxzenw13jxw2",
+      "date": "2026-11-23",
+      "title": "",
+      "body": "",
+      "isTeacher": true,
+      "shared": true,
+      "updatedAt": "2026-12-23T00:39:32.584Z",
+      "images": [
+        {
+          "id": "pmxzenuuc4xeo",
+          "name": "50324.png",
+          "url": "./shared-photos/2026-11-23-pmxzenuuc4xeo.jpg",
+          "w": 1280,
+          "h": 764
+        }
+      ]
+    }
+  ]
 }
